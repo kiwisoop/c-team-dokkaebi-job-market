@@ -16,7 +16,7 @@ public class JobRefreshScheduler {
     @Autowired
     private JobService jobService;
 
-    /** 하루 2회(09:00, 18:00) 잡알리오 목록 갱신 */
+    /** 하루 2회(09:00, 18:00) 채용정보 목록 갱신 (잡알리오, 고용24) */
     @Scheduled(cron = "0 0 9,18 * * *")
     public void refreshTwiceDaily() {
         log.info("Scheduled job refresh started");

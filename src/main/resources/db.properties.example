@@ -8,3 +8,7 @@ db.password=book_ex
 # Job API (data.go.kr Alio)
 # Get your service key from https://www.data.go.kr/data/15083277/openapi.do
 alio.serviceKey=YOUR_SERVICE_KEY_HERE
+
+# Work24 (고용24) 공채속보 Open API
+# Get your auth key from https://www.work24.go.kr/cm/e/a/0110/selectOpenApiIntro.do
+work24.serviceKey=YOUR_SERVICE_KEY_HERE

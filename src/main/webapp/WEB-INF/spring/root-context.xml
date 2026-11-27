@@ -24,6 +24,12 @@
 		<property name="jdbcUrl" value="${db.url}"></property>
 		<property name="username" value="${db.username}"></property>
 		<property name="password" value="${db.password}"></property>
+		<!-- US7ASCII DB의 NVARCHAR2 컬럼에 한글을 넣기 위해 NCHAR 기본값 사용 -->
+		<property name="dataSourceProperties">
+			<props>
+				<prop key="oracle.jdbc.defaultNChar">true</prop>
+			</props>
+		</property>
 	</bean>
 
 	<!-- HikariCP configuration -->
@@ -39,6 +45,7 @@
 		<property name="configuration">
 			<bean class="org.apache.ibatis.session.Configuration">
 				<property name="mapUnderscoreToCamelCase" value="true" />
+				<property name="jdbcTypeForNull" value="VARCHAR" />
 			</bean>
 		</property>
 	</bean>

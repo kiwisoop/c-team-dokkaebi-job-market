@@ -7,7 +7,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><c:out value="${job.title}"/> - 목깨비의 취업시장</title>
+<title><c:out value="${job != null ? job.title : '채용정보'}"/> - 목깨비의 취업시장</title>
 <link rel="stylesheet" href="<c:url value='/resources/front/css/style.css'/>">
 <link rel="icon" type="image/png" href="<c:url value='/resources/front/img/favicon.png'/>">
 </head>
@@ -55,7 +55,7 @@
     <nav class="breadcrumb" aria-label="현재 위치">
       <ol>
         <li><a href="<c:url value='/'/>">홈</a></li>
-        <li><a href="<c:url value='/job/list'/>">채용정보</a></li>
+        <li><a href="<c:url value='/job/list'/><c:out value='${cri.toQueryString()}'/>">채용정보</a></li>
         <li aria-current="page">공고 상세</li>
       </ol>
     </nav>
@@ -70,74 +70,69 @@
       <a class="btn secondary" href="<c:url value='/job/list'/>">목록으로</a>
     </div>
   </c:if>
-  
+
   <c:if test="${job != null}">
     <div class="card">
-      <div class="modal-tags" style="margin-bottom:12px;">
-        <c:if test="${job.closed}">
-          <span class="tag gray">마감</span>
-        </c:if>
-        <c:if test="${!job.closed}">
-          <c:choose>
-            <c:when test="${job.dday == 0}">
-              <span class="tag red">오늘마감</span>
-            </c:when>
-            <c:when test="${job.dday <= 3}">
-              <span class="tag dday">D-<c:out value="${job.dday}"/></span>
-            </c:when>
-            <c:otherwise>
-              <span class="tag">D-<c:out value="${job.dday}"/></span>
-            </c:otherwise>
-          </c:choose>
-        </c:if>
-        <c:if test="${not empty job.recrutSeNm}">
-          <span class="tag navy"><c:out value="${job.recrutSeNm}"/></span>
-        </c:if>
-        <c:if test="${job.substYn == 'Y'}">
-          <span class="tag orange">대체인력</span>
+      <div class="modal-head" style="border-bottom:0; margin-bottom:0; padding-bottom:8px;">
+        <div>
+          <div class="company muted"><c:out value="${job.orgName}"/><span class="ctype"><c:out value="${job.companyTypeText}"/></span></div>
+          <h2 style="margin:0"><c:out value="${job.title}"/></h2>
+        </div>
+      </div>
+      <div class="modal-tags">
+        <c:choose>
+          <c:when test="${job.closed}">
+            <span class="tag red">마감</span>
+          </c:when>
+          <c:otherwise>
+            <span class="tag green">모집중</span>
+            <c:if test="${job.dday >= 0 && job.dday <= 7}">
+              <span class="tag dday"><c:choose><c:when test="${job.dday == 0}">오늘 마감</c:when><c:otherwise>D-<c:out value="${job.dday}"/></c:otherwise></c:choose></span>
+            </c:if>
+          </c:otherwise>
+        </c:choose>
+        <span class="tag navy"><c:out value="${job.displaySource}"/></span>
+        <c:if test="${not empty job.displayField}">
+          <span class="tag"><c:out value="${job.displayField}"/></span>
         </c:if>
       </div>
-      
-      <p class="company" style="margin:0 0 4px; color:var(--text-2); font-weight:600;"><c:out value="${job.orgName}"/></p>
-      <h2 style="font-size:1.5rem; margin:0 0 16px;"><c:out value="${job.title}"/></h2>
-      
+
       <dl class="kv">
-        <dt>채용기간</dt>
-        <dd>
-          <fmt:formatDate value="${job.startDate}" pattern="yyyy-MM-dd"/> ~ 
-          <fmt:formatDate value="${job.endDate}" pattern="yyyy-MM-dd"/>
-          <c:if test="${!job.closed}">
-            <span class="tag dday" style="margin-left:8px;">D-<c:out value="${job.dday}"/></span>
-          </c:if>
-        </dd>
-        
-        <c:if test="${not empty job.workRgnNm}">
-          <dt>근무지역</dt>
-          <dd><c:out value="${job.workRgnNm}"/></dd>
+        <dt>기업 구분</dt>
+        <dd><c:out value="${job.companyTypeText}"/></dd>
+        <dt>직무(분야)</dt>
+        <dd><c:out value="${empty job.ncsNm ? job.displayField : job.ncsNm}"/></dd>
+        <dt>지역</dt>
+        <dd><c:out value="${job.displayRegion}"/></dd>
+        <dt>경력</dt>
+        <dd><c:out value="${job.displayCareer}"/></dd>
+        <dt>고용 형태</dt>
+        <dd><c:out value="${job.displayEmpType}"/></dd>
+        <c:if test="${not empty job.displayEducation}">
+          <dt>학력</dt>
+          <dd><c:out value="${job.displayEducation}"/></dd>
         </c:if>
-        
-        <c:if test="${not empty job.hireTypeNm}">
-          <dt>고용형태</dt>
-          <dd><c:out value="${job.hireTypeNm}"/></dd>
-        </c:if>
-        
-        <c:if test="${not empty job.acbgCondNm}">
-          <dt>학력요건</dt>
-          <dd><c:out value="${job.acbgCondNm}"/></dd>
-        </c:if>
-        
-        <c:if test="${not empty job.ncsNm}">
-          <dt>NCS 분야</dt>
-          <dd><c:out value="${job.ncsNm}"/></dd>
-        </c:if>
-        
         <c:if test="${job.hireCnt != null && job.hireCnt > 0}">
-          <dt>채용인원</dt>
+          <dt>채용 인원</dt>
           <dd><c:out value="${job.hireCnt}"/>명</dd>
         </c:if>
+        <dt>모집 기간</dt>
+        <dd>
+          <fmt:formatDate value="${job.startDate}" pattern="yyyy-MM-dd"/>
+          ~
+          <fmt:formatDate value="${job.endDate}" pattern="yyyy-MM-dd"/>
+        </dd>
+        <dt>출처</dt>
+        <dd><c:out value="${job.displaySource}"/></dd>
+        <c:if test="${job.fetchedAt != null}">
+          <dt>수집 일시</dt>
+          <dd><fmt:formatDate value="${job.fetchedAt}" pattern="yyyy-MM-dd HH:mm"/></dd>
+        </c:if>
+        <dt>상태</dt>
+        <dd><c:out value="${job.recruitStatus}"/></dd>
       </dl>
     </div>
-    
+
     <c:if test="${not empty job.qualifyCn}">
       <div class="card">
         <div class="card-head">
@@ -146,7 +141,7 @@
         <div style="white-space:pre-wrap; line-height:1.8;"><c:out value="${job.qualifyCn}"/></div>
       </div>
     </c:if>
-    
+
     <c:if test="${not empty job.prefCn}">
       <div class="card">
         <div class="card-head">
@@ -155,7 +150,7 @@
         <div style="white-space:pre-wrap; line-height:1.8;"><c:out value="${job.prefCn}"/></div>
       </div>
     </c:if>
-    
+
     <c:if test="${not empty job.procedureCn}">
       <div class="card">
         <div class="card-head">
@@ -164,7 +159,7 @@
         <div style="white-space:pre-wrap; line-height:1.8;"><c:out value="${job.procedureCn}"/></div>
       </div>
     </c:if>
-    
+
     <c:if test="${not empty job.files}">
       <div class="card">
         <div class="card-head">
@@ -182,15 +177,28 @@
         </ul>
       </div>
     </c:if>
-    
-    <div class="btn-row" style="justify-content:space-between; margin-top:24px;">
-      <a class="btn secondary" href="<c:url value='/job/list'/>?pageNum=<c:out value='${cri.pageNum}'/>&amount=<c:out value='${cri.amount}'/>&keyword=<c:out value='${cri.keyword}'/>&region=<c:out value='${cri.region}'/>&jobType=<c:out value='${cri.jobType}'/>&employmentType=<c:out value='${cri.employmentType}'/>&status=<c:out value='${cri.status}'/>">목록</a>
-      <c:if test="${not empty job.url}">
-        <a class="btn" href="<c:out value='${job.url}'/>" target="_blank" rel="noopener">원문 보기 (잡알리오)</a>
-      </c:if>
+
+    <div class="btn-row" style="margin-top:18px">
+      <c:choose>
+        <c:when test="${!job.closed && not empty job.url}">
+          <a class="btn" href="<c:out value='${job.url}'/>" target="_blank" rel="noopener noreferrer" title="새 창 열림">지원하러 가기 ↗<span class="sr-only">(새 창)</span></a>
+        </c:when>
+        <c:when test="${job.closed}">
+          <button class="btn" type="button" disabled>마감된 공고입니다</button>
+        </c:when>
+        <c:otherwise>
+          <button class="btn" type="button" disabled>원문을 확인할 수 없습니다</button>
+        </c:otherwise>
+      </c:choose>
+      <a class="btn secondary" href="<c:url value='/job/list'/><c:out value='${cri.toQueryString()}'/>">목록으로</a>
     </div>
-    
-    <p class="muted" style="text-align:center; margin-top:24px;">출처: 잡알리오(공공데이터포털)</p>
+
+    <p class="muted" style="text-align:center; margin-top:24px;">
+      <c:choose>
+        <c:when test="${job.source == 'WORK24'}">출처: 고용24(한국고용정보원)</c:when>
+        <c:otherwise>출처: 잡알리오(공공데이터포털)</c:otherwise>
+      </c:choose>
+    </p>
   </c:if>
 </main>
 

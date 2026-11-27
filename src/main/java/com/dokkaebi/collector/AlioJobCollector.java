@@ -1,5 +1,6 @@
 package com.dokkaebi.collector;
 
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -70,8 +71,9 @@ public class AlioJobCollector implements JobCollector {
             
             log.info("Fetching job list: pageNo={}, numOfRows={}", pageNo, numOfRows);
             
-            ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
-            Map<String, Object> body = objectMapper.readValue(response.getBody(), Map.class);
+            ResponseEntity<byte[]> response = restTemplate.getForEntity(url, byte[].class);
+            String json = new String(response.getBody(), StandardCharsets.UTF_8);
+            Map<String, Object> body = objectMapper.readValue(json, Map.class);
             
             Integer resultCode = (Integer) body.get("resultCode");
             if (resultCode == null || resultCode != 200) {
@@ -94,6 +96,7 @@ public class AlioJobCollector implements JobCollector {
             for (Map<String, Object> item : results) {
                 JobVO job = new JobVO();
                 job.setSource(SOURCE);
+                job.setCompanyType("공공기관");
                 job.setSourceJobId(String.valueOf(item.get("recrutPblntSn")));
                 job.setTitle((String) item.get("recrutPbancTtl"));
                 job.setOrgName((String) item.get("instNm"));
@@ -156,8 +159,9 @@ public class AlioJobCollector implements JobCollector {
             
             log.info("Fetching job detail: sn={}", sourceJobId);
             
-            ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
-            Map<String, Object> body = objectMapper.readValue(response.getBody(), Map.class);
+            ResponseEntity<byte[]> response = restTemplate.getForEntity(url, byte[].class);
+            String json = new String(response.getBody(), StandardCharsets.UTF_8);
+            Map<String, Object> body = objectMapper.readValue(json, Map.class);
             
             Integer resultCode = (Integer) body.get("resultCode");
             if (resultCode == null || resultCode != 200) {

@@ -21,39 +21,45 @@ import com.dokkaebi.service.JobService;
 @Controller
 @RequestMapping("/job/*")
 public class JobController {
-    
+
     private static final Logger log = LoggerFactory.getLogger(JobController.class);
-    
+
     @Autowired
     private JobService jobService;
-    
+
     @GetMapping("/list")
     public void list(JobCriteria cri, Model model) {
         log.info("job list: {}", cri);
-        
-        if (cri.getStatus() == null || cri.getStatus().isEmpty()) {
+
+        if (cri.getStatus() == null) {
             cri.setStatus("ongoing");
         }
-        
+        if (cri.getSort() == null || cri.getSort().isEmpty()) {
+            cri.setSort("new");
+        }
+
         model.addAttribute("list", jobService.getList(cri));
-        
+
         int total = jobService.getTotal(cri);
         model.addAttribute("pageMaker", new JobPageDTO(cri, total));
-        
+
+        model.addAttribute("areas", JobCriteria.AREAS);
         model.addAttribute("regions", jobService.getRegions());
         model.addAttribute("jobTypes", jobService.getJobTypes());
         model.addAttribute("employmentTypes", jobService.getEmploymentTypes());
+        model.addAttribute("careers", jobService.getCareers());
+        model.addAttribute("companyTypes", jobService.getCompanyTypes());
     }
-    
+
     @GetMapping("/get")
     public void get(@RequestParam("jobId") Long jobId, JobCriteria cri, Model model) {
         log.info("job get: {}", jobId);
-        
+
         JobVO job = jobService.get(jobId);
         model.addAttribute("job", job);
         model.addAttribute("cri", cri);
     }
-    
+
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping("/refresh")
     @ResponseBody
@@ -62,7 +68,7 @@ public class JobController {
         int count = jobService.refresh();
         return "Refreshed " + count + " jobs";
     }
-    
+
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/admin/refresh")
     public String adminRefresh(RedirectAttributes rttr) {
