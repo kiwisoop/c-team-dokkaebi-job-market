@@ -15,7 +15,7 @@
     <div class="search-panel">
       <h1 id="home-title">흩어진 채용정보를 한곳에서 찾아보세요</h1>
       <p class="lead">사람인, 잡코리아, 원티드, 고용24, 기업 홈페이지의 공고를 모아 보여 드립니다.</p>
-      <form class="search-bar big" action="jobs.html" method="get" role="search">
+      <form class="search-bar big" action="/job/list" method="get" role="search">
         <label class="sr-only" for="home-field">분야 선택</label>
         <select id="home-field" name="field"></select>
         <label class="sr-only" for="home-q">검색어</label>
@@ -33,7 +33,7 @@
         <div><dt>신입 지원 가능</dt><dd><b id="st-new">0</b>건</dd></div>
         <div><dt>최근 수집</dt><dd id="st-last">-</dd></div>
       </dl>
-      <a class="btn secondary" href="jobs.html">채용정보 전체 보기</a>
+      <a class="btn secondary" href="/job/list">채용정보 전체 보기</a>
     </aside>
   </div>
 </section>
@@ -41,7 +41,7 @@
 <main class="container page home" id="main">
   <div class="home-cols">
     <section class="sec" aria-labelledby="h-jobs">
-      <div class="sec-head"><h2 id="h-jobs">최신 채용공고</h2><a class="more" id="jobs-more" href="jobs.html">더보기<span class="sr-only"> 최신 채용공고</span></a></div>
+      <div class="sec-head"><h2 id="h-jobs">최신 채용공고</h2><a class="more" id="jobs-more" href="/job/list">더보기<span class="sr-only"> 최신 채용공고</span></a></div>
       <div class="seg-tabs" aria-label="지역" id="area-tabs"></div>
       <ul class="post-list" id="job-list" role="tabpanel"></ul>
     </section>
@@ -91,7 +91,7 @@ document.getElementById('home-field').innerHTML = '<option value="">전체 분�
   return '<option>' + esc(f) + '</option>';
 }).join('');
 document.getElementById('shortcuts').innerHTML = '<strong>자주 찾는 분야</strong>' + ['IT·개발', '공공·공기업', '경영·사무', '생산·제조'].map(function (f) {
-  return '<a href="jobs.html?field=' + encodeURIComponent(f) + '">' + esc(f) + '</a>';
+  return '<a href="/job/list?jobType=' + encodeURIComponent(f) + '">' + esc(f) + '</a>';
 }).join('');
 
 /* 채용정보 현황 */
@@ -106,7 +106,7 @@ document.getElementById('st-last').textContent = last || '-';
 /* 분야별 채용정보 (모집 중 건수) */
 document.getElementById('field-chips').innerHTML = FIELDS.map(function (f) {
   var c = open.filter(function (j) { return j.field === f; }).length;
-  return '<li><a href="jobs.html?field=' + encodeURIComponent(f) + '"><span class="fname">' + esc(f) + '</span><span class="fcount">모집 중 <b>' + c + '</b>건</span></a></li>';
+  return '<li><a href="/job/list?jobType=' + encodeURIComponent(f) + '"><span class="fname">' + esc(f) + '</span><span class="fcount">모집 중 <b>' + c + '</b>건</span></a></li>';
 }).join('');
 
 /* 최신 채용공고 + 지역(권역) 탭 */
@@ -119,13 +119,13 @@ function renderJobs() {
   var list = open.filter(function (j) { return !area || Jobs.inArea(j, area); })
     .sort(function (a, b) { return a.collectedAt < b.collectedAt ? 1 : -1; }).slice(0, 5);
   jobList.innerHTML = list.length ? list.map(function (j) {
-    return '<li><a class="row" href="jobs.html?id=' + j.id + '" data-detail="' + j.id + '">' +
+    return '<li><a class="row" href="/job/get?jobId=' + j.id + '" data-detail="' + j.id + '">' +
       '<span class="pl-tags">' + Jobs.statusTag(j) + '</span>' +
       '<span class="pl-title">' + esc(j.title) + '</span>' +
       '<span class="pl-date">' + esc(j.end) + ' 마감</span>' +
       '<span class="pl-sub">' + esc(j.company) + Jobs.ctypeTag(j) + '<span class="sep">' + esc(j.region) + '</span><span class="sep">' + esc(j.empType) + '</span></span></a></li>';
   }).join('') : '<li class="empty">' + (area ? esc(area) + '(' + esc(Jobs.AREAS[area].join(', ')) + ')에 모집 중인 공고가 없습니다.' : '모집 중인 공고가 없습니다.') + '</li>';
-  document.getElementById('jobs-more').href = 'jobs.html' + (area ? '?region=' + encodeURIComponent('area:' + area) : '');
+  document.getElementById('jobs-more').href = '/job/list' + (area ? '?region=' + encodeURIComponent('area:' + area) : '');
 }
 Jobs.bind(jobList, renderJobs);
 renderJobs();

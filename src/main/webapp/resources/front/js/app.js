@@ -20,7 +20,7 @@
     Store.set(K.jobs, SEED_JOBS);
     Store.set(K.posts, SEED_POSTS);
     Store.set(K.noti, [
-      { id: 1, userId: 'student1', type: 'JOB', title: '백엔드 개발자 (Java/Spring) 신입 채용', field: 'IT·개발', link: 'jobs.html?id=1', at: '2026-11-02 09:12', read: false }
+      { id: 1, userId: 'student1', type: 'JOB', title: '백엔드 개발자 (Java/Spring) 신입 채용', field: 'IT·개발', link: '/job/list', at: '2026-11-02 09:12', read: false }
     ]);
     Store.set(K.saved, {});
     Store.set(K.seeded, true);
@@ -176,7 +176,7 @@
     function link(href, key, label, extra) {
       return '<a href="' + href + '"' + (active === key ? ' class="active" aria-current="page"' : '') + '>' + label + (extra || '') + '</a>';
     }
-    var menu = link('jobs.html', 'jobs', '채용정보') + link('board.html', 'board', '정보공유 게시판') +
+    var menu = link('/job/list', 'jobs', '채용정보') + link('board.html', 'board', '정보공유 게시판') +
       link('alerts.html', 'alerts', '맞춤 알림', n ? '<span class="badge">' + n + '<span class="sr-only">건 읽지 않음</span></span>' : '') +
       link('about.html', 'about', '서비스 소개');
     var acct = u ? '<span class="user-name">' + esc(u.name) + '님' + (u.role === 'ADMIN' && u.name !== '관리자' ? '<span class="role">관리자</span>' : '') + '</span><a href="#" id="logout-link">로그아웃</a>'
@@ -206,7 +206,7 @@
     if (f) {
       f.className = 'site-footer';
       f.innerHTML = '<div class="container">' +
-        '<ul class="footer-links"><li><a href="jobs.html">채용정보</a></li><li><a href="board.html">정보공유 게시판</a></li><li><a href="alerts.html">맞춤 알림</a></li><li><a href="about.html">서비스 소개</a></li></ul>' +
+        '<ul class="footer-links"><li><a href="/job/list">채용정보</a></li><li><a href="board.html">정보공유 게시판</a></li><li><a href="alerts.html">맞춤 알림</a></li><li><a href="about.html">서비스 소개</a></li></ul>' +
         '<div class="footer-brand">' + EMBLEM + '<span>목깨비의 취업시장</span></div>' +
         '<div class="footer-info"><p>국립목포대학교 컴퓨터공학과 C팀 프로젝트</p>' +
         '<p>화면 시연용 서비스입니다. 입력한 정보는 지금 사용 중인 브라우저에만 저장됩니다.</p></div>' +

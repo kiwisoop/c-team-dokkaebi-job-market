@@ -24,6 +24,12 @@
 		<property name="jdbcUrl" value="${db.url}"></property>
 		<property name="username" value="${db.username}"></property>
 		<property name="password" value="${db.password}"></property>
+		<!-- US7ASCII DB의 NVARCHAR2 컬럼에 한글을 넣기 위해 NCHAR 기본값 사용 -->
+		<property name="dataSourceProperties">
+			<props>
+				<prop key="oracle.jdbc.defaultNChar">true</prop>
+			</props>
+		</property>
 	</bean>
 
 	<!-- HikariCP configuration -->
@@ -36,6 +42,12 @@
 		class="org.mybatis.spring.SqlSessionFactoryBean">
 		<property name="dataSource" ref="dataSource"></property>
 		<property name="mapperLocations" value="classpath:com/dokkaebi/mapper/*.xml"></property>
+		<property name="configuration">
+			<bean class="org.apache.ibatis.session.Configuration">
+				<property name="mapUnderscoreToCamelCase" value="true" />
+				<property name="jdbcTypeForNull" value="VARCHAR" />
+			</bean>
+		</property>
 	</bean>
 
 	<bean id="transactionManager"
@@ -50,7 +62,13 @@
 
 	<context:component-scan
 		base-package="com.dokkaebi.service"></context:component-scan>
-
+		
 	<context:component-scan
 		base-package="com.dokkaebi.security"></context:component-scan>
+
+	<context:component-scan
+		base-package="com.dokkaebi.collector"></context:component-scan>
+
+	<task:annotation-driven />
+
 </beans>

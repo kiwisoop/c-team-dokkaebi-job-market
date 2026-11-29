@@ -119,7 +119,7 @@ if (DK.Auth.require()) {
       jobs.push({ id: id, title: t.value.trim(), company: '(데모) 신규 기업', companyType: $('j-ctype').value, field: field, region: '전국', career: '경력 무관', empType: '정규직', start: DK.today(), end: '2026-12-31', source: '기업 홈페이지', applyUrl: 'https://example.com/apply/' + id, status: '모집중', collectedAt: DK.now(), summary: '관리자가 등록한 데모 공고입니다.' });
       DK.Store.set(DK.K.jobs, jobs);
       var targets = DK.Store.get(DK.K.users, []).filter(function (u) { return u.interests && u.interests.indexOf(field) > -1; });
-      targets.forEach(function (u) { DK.Noti.push({ userId: u.id, type: 'JOB', title: t.value.trim(), field: field, link: 'jobs.html?id=' + id }); });
+      targets.forEach(function (u) { DK.Noti.push({ userId: u.id, type: 'JOB', title: t.value.trim(), field: field, link: '/job/list' }); });
       DK.toast('공고를 등록했고 ' + targets.length + '명에게 알림을 보냈습니다.', 'ok'); t.value = '';
     });
   }

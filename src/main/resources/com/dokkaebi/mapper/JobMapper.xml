@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dokkaebi.mapper.JobMapper">
+
+    <sql id="criteria">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (UPPER(title) LIKE '%' || UPPER(#{keyword, jdbcType=NVARCHAR}) || '%'
+                     OR UPPER(org_name) LIKE '%' || UPPER(#{keyword, jdbcType=NVARCHAR}) || '%'
+                     OR UPPER(ncs_nm) LIKE '%' || UPPER(#{keyword, jdbcType=NVARCHAR}) || '%'
+                     OR UPPER(work_rgn_nm) LIKE '%' || UPPER(#{keyword, jdbcType=NVARCHAR}) || '%')
+            </if>
+            <if test="region != null and region != '' and areaRegions != null">
+                AND (
+                <foreach collection="areaRegions" item="rgn" separator="OR">
+                    work_rgn_nm LIKE '%' || #{rgn, jdbcType=NVARCHAR} || '%'
+                </foreach>
+                )
+            </if>
+            <if test="region != null and region != '' and areaRegions == null">
+                AND work_rgn_nm LIKE '%' || #{region, jdbcType=NVARCHAR} || '%'
+            </if>
+            <if test="jobType != null and jobType != ''">
+                AND ncs_nm LIKE '%' || #{jobType, jdbcType=NVARCHAR} || '%'
+            </if>
+            <if test="employmentType != null and employmentType != ''">
+                AND (',' || REPLACE(hire_type_nm, ' ', '') || ',' LIKE '%,' || #{employmentType, jdbcType=NVARCHAR} || ',%')
+            </if>
+            <if test="career != null and career != ''">
+                AND recrut_se_nm LIKE '%' || #{career, jdbcType=NVARCHAR} || '%'
+            </if>
+            <if test="companyType != null and companyType != ''">
+                AND NVL(company_type, N'공공기관') = #{companyType, jdbcType=NVARCHAR}
+            </if>
+            <if test="source != null and source != ''">
+                AND source = #{source, jdbcType=VARCHAR}
+            </if>
+            <if test="status == 'ongoing' or status == '모집중'">
+                AND end_date &gt;= TRUNC(SYSDATE)
+            </if>
+            <if test="status == 'closed' or status == '마감'">
+                AND end_date &lt; TRUNC(SYSDATE)
+            </if>
+            <if test="status == 'unavailable' or status == '원문확인불가'">
+                AND (url IS NULL OR url = '')
+            </if>
+        </where>
+    </sql>
+
+    <sql id="listOrder">
+        <choose>
+            <when test="sort == 'end'">
+                ORDER BY end_date ASC NULLS LAST, job_id DESC
+            </when>
+            <otherwise>
+                ORDER BY fetched_at DESC NULLS LAST, job_id DESC
+            </otherwise>
+        </choose>
+    </sql>
+
+    <sql id="jobColumns">
+                job_id, source, source_job_id, title, org_name, inst_cd,
+                region, job_type, employment_type, career, education,
+                ncs_cd, ncs_nm, hire_type_cd, hire_type_nm,
+                work_rgn_cd, work_rgn_nm, recrut_se, recrut_se_nm,
+                acbg_cond_cd, acbg_cond_nm, company_type, hire_cnt, subst_yn,
+                start_date, end_date, url, fetched_at, detail_fetched
+    </sql>
+
+    <select id="getListWithPaging" resultType="com.dokkaebi.domain.JobVO">
+        <![CDATA[
+        SELECT * FROM (
+            SELECT
+                ROWNUM rn, j.*
+            FROM (
+                SELECT
+        ]]>
+                    <include refid="jobColumns"/>
+                FROM tbl_job
+        <include refid="criteria"/>
+        <include refid="listOrder"/>
+        <![CDATA[
+            ) j
+            WHERE ROWNUM <= #{pageNum} * #{amount}
+        )
+        WHERE rn > (#{pageNum} - 1) * #{amount}
+        ]]>
+    </select>
+
+    <select id="getTotalCount" resultType="int">
+        SELECT COUNT(*) FROM tbl_job
+        <include refid="criteria"/>
+    </select>
+
+    <select id="read" resultType="com.dokkaebi.domain.JobVO">
+        SELECT
+            <include refid="jobColumns"/>
+            , qualify_cn, pref_cn, procedure_cn
+        FROM tbl_job
+        WHERE job_id = #{jobId, jdbcType=NUMERIC}
+    </select>
+
+    <select id="readBySourceId" resultType="com.dokkaebi.domain.JobVO">
+        SELECT
+            <include refid="jobColumns"/>
+            , qualify_cn, pref_cn, procedure_cn
+        FROM tbl_job
+        WHERE source = #{source, jdbcType=VARCHAR} AND source_job_id = #{sourceJobId, jdbcType=VARCHAR}
+    </select>
+
+    <insert id="insert">
+        <selectKey keyProperty="jobId" order="BEFORE" resultType="long">
+            SELECT seq_tbl_job.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO tbl_job (
+            job_id, source, source_job_id, title, org_name, inst_cd,
+            region, job_type, employment_type, career, education,
+            ncs_cd, ncs_nm, hire_type_cd, hire_type_nm,
+            work_rgn_cd, work_rgn_nm, recrut_se, recrut_se_nm,
+            acbg_cond_cd, acbg_cond_nm, company_type, hire_cnt, subst_yn,
+            start_date, end_date, url, fetched_at
+        ) VALUES (
+            #{jobId}, #{source, jdbcType=VARCHAR}, #{sourceJobId, jdbcType=VARCHAR},
+            #{title, jdbcType=NVARCHAR}, #{orgName, jdbcType=NVARCHAR}, #{instCd, jdbcType=VARCHAR},
+            #{region, jdbcType=NVARCHAR}, #{jobType, jdbcType=NVARCHAR},
+            #{employmentType, jdbcType=NVARCHAR}, #{career, jdbcType=NVARCHAR}, #{education, jdbcType=NVARCHAR},
+            #{ncsCd, jdbcType=VARCHAR}, #{ncsNm, jdbcType=NVARCHAR}, #{hireTypeCd, jdbcType=VARCHAR}, #{hireTypeNm, jdbcType=NVARCHAR},
+            #{workRgnCd, jdbcType=VARCHAR}, #{workRgnNm, jdbcType=NVARCHAR}, #{recrutSe, jdbcType=VARCHAR}, #{recrutSeNm, jdbcType=NVARCHAR},
+            #{acbgCondCd, jdbcType=VARCHAR}, #{acbgCondNm, jdbcType=NVARCHAR}, #{companyType, jdbcType=NVARCHAR}, #{hireCnt, jdbcType=NUMERIC}, #{substYn, jdbcType=VARCHAR},
+            #{startDate, jdbcType=DATE}, #{endDate, jdbcType=DATE}, #{url, jdbcType=NVARCHAR}, SYSTIMESTAMP
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE tbl_job SET
+            title = #{title, jdbcType=NVARCHAR},
+            org_name = #{orgName, jdbcType=NVARCHAR},
+            inst_cd = #{instCd, jdbcType=VARCHAR},
+            region = #{region, jdbcType=NVARCHAR},
+            job_type = #{jobType, jdbcType=NVARCHAR},
+            employment_type = #{employmentType, jdbcType=NVARCHAR},
+            career = #{career, jdbcType=NVARCHAR},
+            education = #{education, jdbcType=NVARCHAR},
+            ncs_cd = #{ncsCd, jdbcType=VARCHAR},
+            ncs_nm = #{ncsNm, jdbcType=NVARCHAR},
+            hire_type_cd = #{hireTypeCd, jdbcType=VARCHAR},
+            hire_type_nm = #{hireTypeNm, jdbcType=NVARCHAR},
+            work_rgn_cd = #{workRgnCd, jdbcType=VARCHAR},
+            work_rgn_nm = #{workRgnNm, jdbcType=NVARCHAR},
+            recrut_se = #{recrutSe, jdbcType=VARCHAR},
+            recrut_se_nm = #{recrutSeNm, jdbcType=NVARCHAR},
+            acbg_cond_cd = #{acbgCondCd, jdbcType=VARCHAR},
+            acbg_cond_nm = #{acbgCondNm, jdbcType=NVARCHAR},
+            company_type = #{companyType, jdbcType=NVARCHAR},
+            hire_cnt = #{hireCnt, jdbcType=NUMERIC},
+            subst_yn = #{substYn, jdbcType=VARCHAR},
+            start_date = #{startDate, jdbcType=DATE},
+            end_date = #{endDate, jdbcType=DATE},
+            url = #{url, jdbcType=NVARCHAR},
+            fetched_at = SYSTIMESTAMP
+        WHERE job_id = #{jobId}
+    </update>
+
+    <update id="updateDetail">
+        UPDATE tbl_job SET
+            title = #{title, jdbcType=NVARCHAR},
+            org_name = #{orgName, jdbcType=NVARCHAR},
+            region = #{region, jdbcType=NVARCHAR},
+            job_type = #{jobType, jdbcType=NVARCHAR},
+            employment_type = #{employmentType, jdbcType=NVARCHAR},
+            career = #{career, jdbcType=NVARCHAR},
+            education = #{education, jdbcType=NVARCHAR},
+            ncs_cd = #{ncsCd, jdbcType=VARCHAR},
+            ncs_nm = #{ncsNm, jdbcType=NVARCHAR},
+            hire_type_nm = #{hireTypeNm, jdbcType=NVARCHAR},
+            work_rgn_nm = #{workRgnNm, jdbcType=NVARCHAR},
+            recrut_se_nm = #{recrutSeNm, jdbcType=NVARCHAR},
+            acbg_cond_nm = #{acbgCondNm, jdbcType=NVARCHAR},
+            company_type = #{companyType, jdbcType=NVARCHAR},
+            hire_cnt = #{hireCnt, jdbcType=NUMERIC},
+            url = #{url, jdbcType=NVARCHAR},
+            qualify_cn = #{qualifyCn, jdbcType=NVARCHAR},
+            pref_cn = #{prefCn, jdbcType=NVARCHAR},
+            procedure_cn = #{procedureCn, jdbcType=NVARCHAR},
+            detail_fetched = 'Y'
+        WHERE job_id = #{jobId}
+    </update>
+
+    <update id="merge">
+        MERGE INTO tbl_job t
+        USING (SELECT #{source, jdbcType=VARCHAR} AS source, #{sourceJobId, jdbcType=VARCHAR} AS source_job_id FROM DUAL) s
+        ON (t.source = s.source AND t.source_job_id = s.source_job_id)
+        WHEN MATCHED THEN
+            UPDATE SET
+                title = #{title, jdbcType=NVARCHAR},
+                org_name = #{orgName, jdbcType=NVARCHAR},
+                inst_cd = #{instCd, jdbcType=VARCHAR},
+                region = #{region, jdbcType=NVARCHAR},
+                job_type = #{jobType, jdbcType=NVARCHAR},
+                employment_type = #{employmentType, jdbcType=NVARCHAR},
+                career = #{career, jdbcType=NVARCHAR},
+                education = #{education, jdbcType=NVARCHAR},
+                ncs_cd = #{ncsCd, jdbcType=VARCHAR},
+                ncs_nm = #{ncsNm, jdbcType=NVARCHAR},
+                hire_type_cd = #{hireTypeCd, jdbcType=VARCHAR},
+                hire_type_nm = #{hireTypeNm, jdbcType=NVARCHAR},
+                work_rgn_cd = #{workRgnCd, jdbcType=VARCHAR},
+                work_rgn_nm = #{workRgnNm, jdbcType=NVARCHAR},
+                recrut_se = #{recrutSe, jdbcType=VARCHAR},
+                recrut_se_nm = #{recrutSeNm, jdbcType=NVARCHAR},
+                acbg_cond_cd = #{acbgCondCd, jdbcType=VARCHAR},
+                acbg_cond_nm = #{acbgCondNm, jdbcType=NVARCHAR},
+                company_type = #{companyType, jdbcType=NVARCHAR},
+                hire_cnt = #{hireCnt, jdbcType=NUMERIC},
+                subst_yn = #{substYn, jdbcType=VARCHAR},
+                start_date = #{startDate, jdbcType=DATE},
+                end_date = #{endDate, jdbcType=DATE},
+                url = #{url, jdbcType=NVARCHAR},
+                fetched_at = SYSTIMESTAMP
+        WHEN NOT MATCHED THEN
+            INSERT (job_id, source, source_job_id, title, org_name, inst_cd,
+                    region, job_type, employment_type, career, education,
+                    ncs_cd, ncs_nm, hire_type_cd, hire_type_nm,
+                    work_rgn_cd, work_rgn_nm, recrut_se, recrut_se_nm,
+                    acbg_cond_cd, acbg_cond_nm, company_type, hire_cnt, subst_yn,
+                    start_date, end_date, url, fetched_at)
+            VALUES (seq_tbl_job.NEXTVAL, #{source, jdbcType=VARCHAR}, #{sourceJobId, jdbcType=VARCHAR},
+                    #{title, jdbcType=NVARCHAR}, #{orgName, jdbcType=NVARCHAR}, #{instCd, jdbcType=VARCHAR},
+                    #{region, jdbcType=NVARCHAR}, #{jobType, jdbcType=NVARCHAR},
+                    #{employmentType, jdbcType=NVARCHAR}, #{career, jdbcType=NVARCHAR}, #{education, jdbcType=NVARCHAR},
+                    #{ncsCd, jdbcType=VARCHAR}, #{ncsNm, jdbcType=NVARCHAR}, #{hireTypeCd, jdbcType=VARCHAR}, #{hireTypeNm, jdbcType=NVARCHAR},
+                    #{workRgnCd, jdbcType=VARCHAR}, #{workRgnNm, jdbcType=NVARCHAR}, #{recrutSe, jdbcType=VARCHAR}, #{recrutSeNm, jdbcType=NVARCHAR},
+                    #{acbgCondCd, jdbcType=VARCHAR}, #{acbgCondNm, jdbcType=NVARCHAR}, #{companyType, jdbcType=NVARCHAR}, #{hireCnt, jdbcType=NUMERIC}, #{substYn, jdbcType=VARCHAR},
+                    #{startDate, jdbcType=DATE}, #{endDate, jdbcType=DATE}, #{url, jdbcType=NVARCHAR}, SYSTIMESTAMP)
+    </update>
+
+    <insert id="insertFile">
+        <selectKey keyProperty="fileId" order="BEFORE" resultType="long">
+            SELECT seq_tbl_job_file.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO tbl_job_file (file_id, job_id, file_no, sort_no, file_name, file_type, file_url)
+        VALUES (#{fileId}, #{jobId}, #{fileNo}, #{sortNo}, #{fileName, jdbcType=NVARCHAR}, #{fileType}, #{fileUrl, jdbcType=NVARCHAR})
+    </insert>
+
+    <delete id="deleteFilesByJobId">
+        DELETE FROM tbl_job_file WHERE job_id = #{jobId, jdbcType=NUMERIC}
+    </delete>
+
+    <select id="getFilesByJobId" resultType="com.dokkaebi.domain.JobFileVO">
+        SELECT file_id, job_id, file_no, sort_no, file_name, file_type, file_url
+        FROM tbl_job_file
+        WHERE job_id = #{jobId, jdbcType=NUMERIC}
+        ORDER BY sort_no
+    </select>
+
+    <select id="getDistinctRegions" resultType="string">
+        SELECT DISTINCT work_rgn_nm FROM tbl_job
+        WHERE work_rgn_nm IS NOT NULL
+        ORDER BY work_rgn_nm
+    </select>
+
+    <select id="getDistinctJobTypes" resultType="string">
+        SELECT DISTINCT ncs_nm FROM tbl_job
+        WHERE ncs_nm IS NOT NULL
+        ORDER BY ncs_nm
+    </select>
+
+    <select id="getDistinctEmploymentTypes" resultType="string">
+        SELECT DISTINCT hire_type_nm FROM tbl_job
+        WHERE hire_type_nm IS NOT NULL
+        ORDER BY hire_type_nm
+    </select>
+
+    <select id="getDistinctCareers" resultType="string">
+        SELECT DISTINCT recrut_se_nm FROM tbl_job
+        WHERE recrut_se_nm IS NOT NULL
+        ORDER BY recrut_se_nm
+    </select>
+
+    <select id="getDistinctCompanyTypes" resultType="string">
+        SELECT DISTINCT NVL(company_type, N'공공기관') FROM tbl_job
+        ORDER BY 1
+    </select>
+
+</mapper>

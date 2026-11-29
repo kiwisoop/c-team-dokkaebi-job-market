@@ -28,6 +28,12 @@
 			invalidate-session="true" delete-cookies="JSESSIONID" />
 
 		<security:access-denied-handler error-page="/member/accessError" />
+
+		<!-- 채용정보 갱신은 관리자만 -->
+		<security:intercept-url pattern="/job/admin/**" access="hasRole('ROLE_ADMIN')" />
+		<security:intercept-url pattern="/job/refresh" access="hasRole('ROLE_ADMIN')" />
+		
+
 	</security:http>
 
 	<security:authentication-manager>
