@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dokkaebi.mapper.AdminMapper">
+
+    <select id="countMembers" resultType="int">
+        SELECT COUNT(*) FROM tbl_member
+    </select>
+
+    <select id="countJobs" resultType="int">
+        SELECT COUNT(*) FROM tbl_job
+    </select>
+
+    <select id="countNotifications" resultType="int">
+        SELECT COUNT(*) FROM tbl_notification
+    </select>
+
+    <select id="getMembers" resultType="com.dokkaebi.domain.AdminMemberVO">
+        SELECT m.userid, m.username, m.email, m.enabled, m.regdate,
+               CASE WHEN EXISTS (SELECT 1 FROM tbl_member_auth a
+                                 WHERE a.userid = m.userid AND a.auth = 'ROLE_ADMIN')
+                    THEN 'Y' ELSE 'N' END AS admin_yn
+        FROM tbl_member m
+        ORDER BY m.regdate DESC, m.userid
+    </select>
+
+    <select id="getNormalUserIds" resultType="string">
+        SELECT m.userid
+        FROM tbl_member m
+        WHERE m.enabled = '1'
+          AND NOT EXISTS (SELECT 1 FROM tbl_member_auth a
+                          WHERE a.userid = m.userid AND a.auth = 'ROLE_ADMIN')
+        ORDER BY m.userid
+    </select>
+
+    <select id="getUserIdsByInterest" resultType="string">
+        SELECT DISTINCT i.userid
+        FROM tbl_member_interest i
+        JOIN tbl_member m ON m.userid = i.userid
+        WHERE i.field = #{field, jdbcType=NVARCHAR}
+          AND m.enabled = '1'
+          AND NOT EXISTS (SELECT 1 FROM tbl_member_auth a
+                          WHERE a.userid = m.userid AND a.auth = 'ROLE_ADMIN')
+    </select>
+
+    <insert id="insertNotification">
+        <selectKey keyProperty="notiId" order="BEFORE" resultType="long">
+            SELECT seq_tbl_notification.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO tbl_notification (noti_id, userid, noti_type, title, field, link)
+        VALUES (#{notiId}, #{userid, jdbcType=VARCHAR}, #{notiType, jdbcType=VARCHAR},
+                #{title, jdbcType=NVARCHAR}, #{field, jdbcType=NVARCHAR}, #{link, jdbcType=VARCHAR})
+    </insert>
+
+    <select id="getRecentNotifications" resultType="com.dokkaebi.domain.NotificationVO">
+        SELECT * FROM (
+            SELECT noti_id, userid, noti_type, title, field, link, is_read, created_at
+            FROM tbl_notification
+            ORDER BY created_at DESC, noti_id DESC
+        ) WHERE ROWNUM &lt;= #{limit}
+    </select>
+
+</mapper>

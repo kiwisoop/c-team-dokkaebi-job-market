@@ -41,6 +41,11 @@
   /* 외부 링크는 http/https만 허용 (XSS 방지) */
   function safeUrl(u) { return /^https?:\/\//i.test(u) ? u : '#'; }
 
+  /* 서버(Spring)에서 서비스되는 경우의 컨텍스트 경로. 서버 밖에서 열면 null.
+   * 서버로 서비스될 때 로그인/회원가입은 목업이 아니라 서버(/member/login, /member/signup)를 사용한다. */
+  var SERVER_BASE = (location.protocol.indexOf('http') === 0 && location.pathname.indexOf('/resources/front/') > -1)
+    ? location.pathname.split('/resources/front/')[0] : null;
+
   var Auth = {
     current: function () {
       var id = Store.get(K.session, null);
@@ -56,6 +61,7 @@
     isAdmin: function () { var u = Auth.current(); return !!u && u.role === 'ADMIN'; },
     /* 로그인 필요 페이지 보호 */
     require: function () {
+      if (SERVER_BASE !== null) { location.replace(SERVER_BASE + '/member/login'); return false; }
       if (!Auth.current()) { location.replace('login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search)); return false; }
       return true;
     },
@@ -172,15 +178,17 @@
   var EMBLEM = '<img class="emblem" src="img/mascot.png" alt="" width="143" height="160">';
 
   function renderChrome(active) {
-    var u = Auth.current(), n = u ? Noti.unread() : 0;
+    var u = SERVER_BASE !== null ? null : Auth.current(), n = u ? Noti.unread() : 0;
     function link(href, key, label, extra) {
       return '<a href="' + href + '"' + (active === key ? ' class="active" aria-current="page"' : '') + '>' + label + (extra || '') + '</a>';
     }
     var menu = link('/job/list', 'jobs', '채용정보') + link('board.html', 'board', '정보공유 게시판') +
-      link('alerts.html', 'alerts', '맞춤 알림', n ? '<span class="badge">' + n + '<span class="sr-only">건 읽지 않음</span></span>' : '') +
+      link(SERVER_BASE !== null ? SERVER_BASE + '/alerts' : 'alerts.html', 'alerts', '맞춤 알림', n ? '<span class="badge">' + n + '<span class="sr-only">건 읽지 않음</span></span>' : '') +
       link('about.html', 'about', '서비스 소개');
     var acct = u ? '<span class="user-name">' + esc(u.name) + '님' + (u.role === 'ADMIN' && u.name !== '관리자' ? '<span class="role">관리자</span>' : '') + '</span><a href="#" id="logout-link">로그아웃</a>'
-      : link('login.html', 'login', '로그인') + link('signup.html', 'signup', '회원가입');
+      : (SERVER_BASE !== null
+        ? '<a href="' + SERVER_BASE + '/member/login">로그인</a><a href="' + SERVER_BASE + '/member/signup">회원가입</a>'
+        : link('login.html', 'login', '로그인') + link('signup.html', 'signup', '회원가입'));
     var h = document.getElementById('app-header');
     if (h) {
       h.className = 'site-header';
@@ -202,11 +210,38 @@
     var main = document.querySelector('main');
     if (main && !main.id) main.id = 'main';
     if (main) main.setAttribute('tabindex', '-1');
+    /* 서버(Spring Security) 로그인 상태 반영: 관리자 계정이면 메뉴에 '관리자' 링크를 붙인다 */
+    try {
+      var base = location.pathname.indexOf('/resources/front/') > -1 ? location.pathname.split('/resources/front/')[0] : '';
+      if (w.fetch) {
+        w.fetch(base + '/member/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
+          if (!me || !me.authenticated) return;
+          var navEl = document.getElementById('nav');
+          if (me.admin && navEl && !navEl.querySelector('[data-admin]')) {
+            var a = document.createElement('a');
+            a.href = base + '/admin/main'; a.textContent = '관리자'; a.setAttribute('data-admin', '');
+            navEl.appendChild(a);
+          }
+          var acctEl = document.querySelector('.util-menu .acct');
+          if (acctEl) {
+            acctEl.innerHTML = '<span class="user-name">' + esc(me.name) + '님</span><a href="#" id="logout-link">로그아웃</a>';
+            document.getElementById('logout-link').addEventListener('click', function (e) {
+              e.preventDefault();
+              var fm = document.createElement('form');
+              fm.method = 'post'; fm.action = base + '/logout';
+              var t = document.createElement('input');
+              t.type = 'hidden'; t.name = me.csrfParam; t.value = me.csrfToken;
+              fm.appendChild(t); document.body.appendChild(fm); fm.submit();
+            });
+          }
+        }).catch(function () {});
+      }
+    } catch (err) {}
     var f = document.getElementById('app-footer');
     if (f) {
       f.className = 'site-footer';
       f.innerHTML = '<div class="container">' +
-        '<ul class="footer-links"><li><a href="/job/list">채용정보</a></li><li><a href="board.html">정보공유 게시판</a></li><li><a href="alerts.html">맞춤 알림</a></li><li><a href="about.html">서비스 소개</a></li></ul>' +
+        '<ul class="footer-links"><li><a href="/job/list">채용정보</a></li><li><a href="board.html">정보공유 게시판</a></li><li><a href="' + (SERVER_BASE !== null ? SERVER_BASE + '/alerts' : 'alerts.html') + '">맞춤 알림</a></li><li><a href="about.html">서비스 소개</a></li></ul>' +
         '<div class="footer-brand">' + EMBLEM + '<span>목깨비의 취업시장</span></div>' +
         '<div class="footer-info"><p>국립목포대학교 컴퓨터공학과 C팀 프로젝트</p>' +
         '<p>화면 시연용 서비스입니다. 입력한 정보는 지금 사용 중인 브라우저에만 저장됩니다.</p></div>' +

@@ -5,7 +5,7 @@
 ## 개발환경
 - JDK 1.8, STS 3.x(Lombok 설치), Tomcat 8.5/9 (Context Path `/`), Oracle XE (`localhost:1521:XE`)
 - DB 계정: `sql/00_create_user.sql` 실행 (book_ex / book_ex)
-- 테이블 생성: `book_ex`로 `sql/01_board_schema.sql` → `sql/02_member_schema.sql` 순서로 실행
+- 테이블 생성: `book_ex`로 `sql/01_board_schema.sql` → `sql/02_member_schema.sql` → `sql/03_job_schema.sql` → `sql/04_admin_schema.sql` 순서로 실행 (자세한 내용은 `sql/README.md`)
 - DB 접속 정보: `src/main/resources/db.properties.example`을 `db.properties`로 복사 후 환경에 맞게 수정 (`db.properties`는 git 제외)
 - 업로드 임시 폴더 `C:\upload\temp` 생성
 

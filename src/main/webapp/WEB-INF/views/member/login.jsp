@@ -43,8 +43,9 @@
       <nav class="nav" id="nav" aria-label="주 메뉴">
         <a href="<c:url value='/resources/front/jobs.html'/>">채용정보</a>
         <a href="<c:url value='/board/list'/>">정보공유 게시판</a>
-        <a href="<c:url value='/resources/front/alerts.html'/>">맞춤 알림</a>
+        <a href="<c:url value='/alerts'/>">맞춤 알림</a>
         <a href="<c:url value='/resources/front/about.html'/>">서비스 소개</a>
+        <sec:authorize access="hasRole('ROLE_ADMIN')"><a href="<c:url value='/admin/main'/>">관리자</a></sec:authorize>
       </nav>
     </div>
   </div>
@@ -77,7 +78,7 @@
     <ul class="footer-links">
       <li><a href="<c:url value='/resources/front/jobs.html'/>">채용정보</a></li>
       <li><a href="<c:url value='/board/list'/>">정보공유 게시판</a></li>
-      <li><a href="<c:url value='/resources/front/alerts.html'/>">맞춤 알림</a></li>
+      <li><a href="<c:url value='/alerts'/>">맞춤 알림</a></li>
       <li><a href="<c:url value='/resources/front/about.html'/>">서비스 소개</a></li>
     </ul>
     <div class="footer-brand">

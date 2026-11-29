@@ -20,10 +20,11 @@
       <div class="util-menu">
         <div class="acct">
           <sec:authorize access="isAnonymous()">
-            <a href="<c:url value='/resources/front/login.html'/>">로그인</a>
+            <a href="<c:url value='/member/login'/>">로그인</a>
+            <a href="<c:url value='/member/signup'/>">회원가입</a>
           </sec:authorize>
           <sec:authorize access="isAuthenticated()">
-            <span class="user-name"><sec:authentication property="principal.username"/>님</span>
+            <span class="user-name"><sec:authentication property="principal.member.username"/>님</span>
             <form action="<c:url value='/logout'/>" method="post" style="display:inline;">
               <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
               <a href="#" onclick="this.closest('form').submit();return false;">로그아웃</a>
@@ -43,8 +44,9 @@
       <nav class="nav" id="nav" aria-label="주 메뉴">
         <a href="<c:url value='/job/list'/>" class="active">채용정보</a>
         <a href="<c:url value='/board/list'/>">정보공유 게시판</a>
-        <a href="<c:url value='/resources/front/alerts.html'/>">맞춤 알림</a>
+        <a href="<c:url value='/alerts'/>">맞춤 알림</a>
         <a href="<c:url value='/resources/front/about.html'/>">서비스 소개</a>
+        <sec:authorize access="hasRole('ROLE_ADMIN')"><a href="<c:url value='/admin/main'/>">관리자</a></sec:authorize>
       </nav>
     </div>
   </div>
@@ -207,7 +209,7 @@
     <ul class="footer-links">
       <li><a href="<c:url value='/job/list'/>">채용정보</a></li>
       <li><a href="<c:url value='/board/list'/>">정보공유 게시판</a></li>
-      <li><a href="<c:url value='/resources/front/alerts.html'/>">맞춤 알림</a></li>
+      <li><a href="<c:url value='/alerts'/>">맞춤 알림</a></li>
       <li><a href="<c:url value='/resources/front/about.html'/>">서비스 소개</a></li>
     </ul>
     <div class="footer-brand">

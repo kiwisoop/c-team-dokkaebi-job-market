@@ -32,6 +32,12 @@
 		<!-- 채용정보 갱신은 관리자만 -->
 		<security:intercept-url pattern="/job/admin/**" access="hasRole('ROLE_ADMIN')" />
 		<security:intercept-url pattern="/job/refresh" access="hasRole('ROLE_ADMIN')" />
+
+		<!-- 관리자 화면 (대시보드, 메시지 발송, 공고 등록, 회원 목록) -->
+		<security:intercept-url pattern="/admin/**" access="hasRole('ROLE_ADMIN')" />
+
+		<!-- 맞춤 알림은 로그인한 회원만 -->
+		<security:intercept-url pattern="/alerts/**" access="isAuthenticated()" />
 		
 
 	</security:http>

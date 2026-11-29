@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dokkaebi.mapper.NotificationMapper">
+
+    <select id="getMine" resultType="com.dokkaebi.domain.NotificationVO">
+        SELECT * FROM (
+            SELECT noti_id, userid, noti_type, title, field, link, is_read, created_at
+            FROM tbl_notification
+            WHERE userid = #{userid}
+            ORDER BY created_at DESC, noti_id DESC
+        ) WHERE ROWNUM &lt;= 100
+    </select>
+
+    <select id="countUnread" resultType="int">
+        SELECT COUNT(*) FROM tbl_notification
+        WHERE userid = #{userid} AND is_read = 'N'
+    </select>
+
+    <select id="read" resultType="com.dokkaebi.domain.NotificationVO">
+        SELECT noti_id, userid, noti_type, title, field, link, is_read, created_at
+        FROM tbl_notification
+        WHERE noti_id = #{notiId} AND userid = #{userid}
+    </select>
+
+    <update id="markRead">
+        UPDATE tbl_notification SET is_read = 'Y'
+        WHERE noti_id = #{notiId} AND userid = #{userid}
+    </update>
+
+    <update id="markAllRead">
+        UPDATE tbl_notification SET is_read = 'Y'
+        WHERE userid = #{userid} AND is_read = 'N'
+    </update>
+
+    <select id="getInterests" resultType="string">
+        SELECT field FROM tbl_member_interest WHERE userid = #{userid} ORDER BY field
+    </select>
+
+    <delete id="deleteInterests">
+        DELETE FROM tbl_member_interest WHERE userid = #{userid}
+    </delete>
+
+    <insert id="insertInterest">
+        INSERT INTO tbl_member_interest (userid, field)
+        VALUES (#{userid}, #{field, jdbcType=NVARCHAR})
+    </insert>
+
+</mapper>
