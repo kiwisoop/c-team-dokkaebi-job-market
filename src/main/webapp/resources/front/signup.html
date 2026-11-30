@@ -5,7 +5,7 @@
 <script>/* 서버로 서비스될 때는 서버의 로그인/회원가입 화면을 사용한다 */(function(){var p=location.pathname,i=p.indexOf('/resources/front/');if(location.protocol.indexOf('http')===0&&i>-1){location.replace(p.slice(0,i)+'/member/signup');}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>회원가입 - 목깨비의 취업시장</title>
-<link rel="stylesheet" href="css/style.css?v=20261130p">
+<link rel="stylesheet" href="css/style.css?v=20261130q">
 <link rel="icon" type="image/png" href="img/favicon.png?v=3">
 </head>
 <body>
@@ -25,15 +25,21 @@
       <div class="field"><label for="pw">비밀번호<span class="req" aria-hidden="true">*</span></label><input type="password" id="pw" maxlength="50" autocomplete="new-password" required aria-describedby="pw-hint"><div class="hint" id="pw-hint">8자리 이상, 특수문자 1개 이상 포함</div><div class="error-msg"></div></div>
       <div class="field"><label for="name">이름<span class="req" aria-hidden="true">*</span></label><input type="text" id="name" maxlength="20" autocomplete="name" required><div class="error-msg"></div></div>
       <div class="field"><label for="email">이메일<span class="req" aria-hidden="true">*</span></label><input type="email" id="email" maxlength="60" autocomplete="email" required><div class="error-msg"></div></div>
+      <div class="field"><label for="dept">학과<span class="req" aria-hidden="true">*</span></label><input type="text" id="dept" maxlength="30" required placeholder="예: 컴퓨터공학과" aria-describedby="dept-hint"><div class="hint" id="dept-hint">정보공유 게시판에 글쓴이 학과로 표시됩니다.</div><div class="error-msg"></div></div>
+      <div class="field"><div class="field-label" id="status-label">재학 구분<span class="req" aria-hidden="true">*</span></div>
+        <div class="radio-row" role="radiogroup" aria-labelledby="status-label" aria-required="true">
+          <label class="radio"><input type="radio" name="status" id="status-0" value="재학생">재학생</label>
+          <label class="radio"><input type="radio" name="status" id="status-1" value="졸업생">졸업생</label>
+        </div><div class="error-msg"></div></div>
       <button class="btn" type="submit">가입하기</button>
     </form>
     <p class="auth-links">이미 회원이신가요? <a href="login.html">로그인</a></p>
   </div>
 </main>
 <footer id="app-footer"></footer>
-<script src="js/data.js?v=20261130c"></script>
+<script src="js/data.js?v=20261130d"></script>
 <script src="js/work24-data.js?v=20261130c"></script>
-<script src="js/app.js?v=20261130o"></script>
+<script src="js/app.js?v=20261130r"></script>
 <script>
 DK.renderChrome('signup');
 var el = function (i) { return document.getElementById(i); };
@@ -41,22 +47,29 @@ var rules = {
   id: function (v) { return /^[A-Za-z0-9]{4,20}$/.test(v) ? '' : '아이디는 영문·숫자 4~20자로 입력해 주세요.'; },
   pw: function (v) { if (v.length < 8) return '비밀번호는 8자리 이상이어야 합니다.'; return /[^A-Za-z0-9\s]/.test(v) ? '' : '비밀번호에 특수문자를 1개 이상 포함해 주세요.'; },
   name: function (v) { return v.trim().length >= 2 ? '' : '이름을 2자 이상 입력해 주세요.'; },
-  email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : '올바른 이메일 형식이 아닙니다.'; }
+  email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : '올바른 이메일 형식이 아닙니다.'; },
+  dept: function (v) { return v.trim().length >= 2 ? '' : '학과를 2자 이상 입력해 주세요. (예: 컴퓨터공학과)'; }
 };
+var statusOf = function () { var c = document.querySelector('input[name=status]:checked'); return c ? c.value : ''; };
 /* 입력 즉시 검증(PER-001: 오류 메시지는 3초 이내) */
-['id', 'pw', 'name', 'email'].forEach(function (k) {
+['id', 'pw', 'name', 'email', 'dept'].forEach(function (k) {
   el(k).addEventListener('input', function () { DK.setErr(el(k), rules[k](el(k).value)); });
   el(k).addEventListener('blur', function () { if (el(k).value) DK.setErr(el(k), rules[k](el(k).value)); });
 });
+Array.prototype.forEach.call(document.querySelectorAll('input[name=status]'), function (r) { r.addEventListener('change', function () { DK.setErr(el('status-0'), ''); }); });
+
 el('form').addEventListener('submit', function (e) {
   e.preventDefault();
   var ok = true;
-  ['id', 'pw', 'name', 'email'].forEach(function (k) { var m = rules[k](el(k).value); DK.setErr(el(k), m); if (m) ok = false; });
+  ['id', 'pw', 'name', 'email', 'dept'].forEach(function (k) { var m = rules[k](el(k).value); DK.setErr(el(k), m); if (m) ok = false; });
+  if (!statusOf()) { DK.setErr(el('status-0'), '재학생인지 졸업생인지 골라 주세요.'); ok = false; }
   if (!ok) { DK.toast('입력 내용을 확인해 주세요.', 'err'); return; }
   var users = DK.Store.get(DK.K.users, []);
-  if (users.some(function (u) { return u.id.toLowerCase() === el('id').value.toLowerCase(); })) { DK.setErr(el('id'), '이미 사용 중인 아이디입니다.'); return; }
-  users.push({ id: el('id').value, pw: el('pw').value, name: el('name').value.trim(), email: el('email').value.trim(), role: 'USER', interests: [] });
+  if (users.some(function (u) { return u.id.toLowerCase() === el('id').value.toLowerCase(); })) { DK.setErr(el('id'), '이미 사용 중인 아이디입니다.'); el('id').focus(); return; }
+  users.push({ id: el('id').value, pw: el('pw').value, name: el('name').value.trim(), email: el('email').value.trim(),
+    dept: el('dept').value.trim(), status: statusOf(), role: 'USER', interests: [], firstLogin: true });
   DK.Store.set(DK.K.users, users);
+  /* 관심 분야 알림 등록 창은 가입 후 처음 로그인할 때 뜬다 (login.html) */
   DK.toast('회원가입이 완료되었습니다. 로그인해 주세요.', 'ok');
   setTimeout(function () { location.replace('login.html'); }, 900);
 });

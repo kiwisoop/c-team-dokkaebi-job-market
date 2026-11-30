@@ -22,10 +22,11 @@ var SEED_JOBS = [
   { id: 12, title: 'SNS 콘텐츠 에디터', company: '핑크플래닛', companyType: '중소기업', field: '마케팅', region: '부산', career: '경력 무관', empType: '아르바이트', start: '2026-11-03', end: '2026-11-30', source: '사람인', applyUrl: 'https://example.com/apply/12', status: '모집중', collectedAt: '2026-11-03 17:05', summary: '인스타/블로그 콘텐츠 제작 (주 3일).' }
 ];
 
+/* 게시글: dept = 글쓴이 학과, anon = true 면 이름을 숨기고 학과만 보인다 */
 var SEED_POSTS = [
-  { id: 1, category: '졸업생', title: '[졸업생] 네이버 서류·면접 후기 공유합니다', writer: '김가온', writerId: 'alumni1', date: '2026-11-03', content: '작년 하반기에 지원했던 경험을 공유합니다.\n\n1) 서류: 프로젝트 경험 위주로 작성\n2) 코딩테스트: 프로그래머스 레벨 2~3 수준\n3) 면접: 프로젝트 질문 비중이 높았어요.\n\n궁금한 점은 댓글 대신 쪽지로 편하게 물어보세요!' },
-  { id: 2, category: '재학생', title: '[재학생] 자소서 첨삭 스터디 모집 (목요일 저녁)', writer: '이서연', writerId: 'student1', date: '2026-11-02', content: '매주 목요일 19시에 도서관 스터디룸에서 자소서 서로 첨삭해주실 분 모집합니다. 4명 정도 생각하고 있어요.' },
-  { id: 3, category: '일반', title: '목포 지역 취업박람회 일정 안내', writer: '관리자', writerId: 'admin', date: '2026-11-01', content: '11월 20일(금) 목포대학교 체육관에서 지역 취업박람회가 열립니다.\n참여 기업 30여 곳, 현장 면접 진행.' },
-  { id: 4, category: '졸업생', title: '공공기관 NCS 필기 준비 팁', writer: '박도윤', writerId: 'alumni2', date: '2026-10-30', content: '의사소통/수리/문제해결 위주로 3개월 준비했습니다. 모의고사 풀이 후 오답노트 만드는 걸 추천해요.' },
-  { id: 5, category: '졸업생', title: 'IT 직무 포트폴리오 이렇게 정리했어요', writer: '김가온', writerId: 'alumni1', date: '2026-10-27', content: '깃허브 README에 아키텍처 다이어그램과 트러블슈팅을 정리하니 면접관 반응이 좋았습니다.' }
+  { id: 1, category: '졸업생', title: '[졸업생] 네이버 서류·면접 후기 공유합니다', writer: '김가온', writerId: 'alumni1', dept: '컴퓨터공학과', anon: false, date: '2026-11-03', content: '작년 하반기에 지원했던 경험을 공유합니다.\n\n1) 서류: 프로젝트 경험 위주로 작성\n2) 코딩테스트: 프로그래머스 레벨 2~3 수준\n3) 면접: 프로젝트 질문 비중이 높았어요.\n\n궁금한 점은 댓글 대신 쪽지로 편하게 물어보세요!' },
+  { id: 2, category: '재학생', title: '[재학생] 자소서 첨삭 스터디 모집 (목요일 저녁)', writer: '이서연', writerId: 'student1', dept: '컴퓨터공학과', anon: false, date: '2026-11-02', content: '매주 목요일 19시에 도서관 스터디룸에서 자소서 서로 첨삭해주실 분 모집합니다. 4명 정도 생각하고 있어요.' },
+  { id: 3, category: '일반', title: '목포 지역 취업박람회 일정 안내', writer: '관리자', writerId: 'admin', dept: '', anon: false, date: '2026-11-01', content: '11월 20일(금) 목포대학교 체육관에서 지역 취업박람회가 열립니다.\n참여 기업 30여 곳, 현장 면접 진행.' },
+  { id: 4, category: '졸업생', title: '공공기관 NCS 필기 준비 팁', writer: '박도윤', writerId: 'alumni2', dept: '경영학과', anon: true, date: '2026-10-30', content: '의사소통/수리/문제해결 위주로 3개월 준비했습니다. 모의고사 풀이 후 오답노트 만드는 걸 추천해요.' },
+  { id: 5, category: '졸업생', title: 'IT 직무 포트폴리오 이렇게 정리했어요', writer: '김가온', writerId: 'alumni1', dept: '컴퓨터공학과', anon: false, date: '2026-10-27', content: '깃허브 README에 아키텍처 다이어그램과 트러블슈팅을 정리하니 면접관 반응이 좋았습니다.' }
 ];

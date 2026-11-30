@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정보공유 게시판 - 목깨비의 취업시장</title>
-<link rel="stylesheet" href="css/style.css?v=20261130p">
+<link rel="stylesheet" href="css/style.css?v=20261130q">
 <link rel="icon" type="image/png" href="img/favicon.png?v=3">
 </head>
 <body>
@@ -22,14 +22,14 @@
   <div class="board-top">
     <div class="total" aria-live="polite">전체 <b id="total">0</b>건 <span class="muted" id="page-info"></span></div>
     <div class="search-bar" role="search">
-      <label class="sr-only" for="kw">제목 또는 이름</label>
-      <input type="search" id="kw" placeholder="제목 또는 이름 검색">
+      <label class="sr-only" for="kw">제목 또는 작성자</label>
+      <input type="search" id="kw" placeholder="제목 또는 작성자(학과) 검색">
       <button class="btn accent" id="kw-btn" type="button">검색</button>
     </div>
   </div>
   <table class="board-table">
-    <caption class="sr-only">정보공유 게시판 목록: 번호, 구분, 제목, 이름, 날짜</caption>
-    <thead><tr><th scope="col" style="width:80px">번호</th><th scope="col" style="width:100px">구분</th><th scope="col">제목</th><th scope="col" style="width:130px">이름</th><th scope="col" style="width:130px">날짜</th></tr></thead>
+    <caption class="sr-only">정보공유 게시판 목록: 번호, 구분, 제목, 작성자, 날짜</caption>
+    <thead><tr><th scope="col" style="width:80px">번호</th><th scope="col" style="width:100px">구분</th><th scope="col">제목</th><th scope="col" style="width:200px">작성자</th><th scope="col" style="width:130px">날짜</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
   <div class="board-bottom">
@@ -39,9 +39,9 @@
   </div>
 </main>
 <footer id="app-footer"></footer>
-<script src="js/data.js?v=20261130c"></script>
+<script src="js/data.js?v=20261130d"></script>
 <script src="js/work24-data.js?v=20261130c"></script>
-<script src="js/app.js?v=20261130o"></script>
+<script src="js/app.js?v=20261130r"></script>
 <script>
 DK.renderChrome('board');
 /* 구분·검색어·페이지는 주소에 남겨, 글을 보고 뒤로 오거나 새로고침해도 보던 목록이 그대로 나온다 */
@@ -66,7 +66,8 @@ function writeHref() { return 'board-form.html' + (cat ? '?cat=' + encodeURIComp
 function render() {
   var posts = allPosts.slice().sort(function (a, b) { return b.id - a.id; });
   if (cat) posts = posts.filter(function (p) { return p.category === cat; });
-  if (kw) posts = posts.filter(function (p) { return (p.title + p.writer).toLowerCase().indexOf(kw) > -1; });
+  /* 검색은 화면에 보이는 작성자(학과·공개한 이름)만 대상으로 한다 — 숨긴 이름으로는 찾을 수 없다 */
+  if (kw) posts = posts.filter(function (p) { return (p.title + ' ' + DK.Posts.author(p)).toLowerCase().indexOf(kw) > -1; });
   var pages = Math.max(1, Math.ceil(posts.length / PER)); if (page > pages) page = pages;
   var slice = posts.slice((page - 1) * PER, page * PER);
   document.getElementById('total').textContent = posts.length;
@@ -74,7 +75,7 @@ function render() {
   document.getElementById('write-btn').href = writeHref();
   document.getElementById('write-btn').textContent = cat ? cat + ' 게시판에 글쓰기' : '글쓰기';
   document.getElementById('rows').innerHTML = slice.length ? slice.map(function (p) {
-    return '<tr><td class="num">' + p.id + '</td><td class="cat">' + DK.Posts.catTag(p.category) + '</td><td class="title"><a href="board-view.html?id=' + p.id + '">' + DK.esc(p.title) + '</a></td><td class="writer">' + DK.esc(p.writer) + '</td><td class="date">' + DK.esc(p.date) + '</td></tr>';
+    return '<tr><td class="num">' + p.id + '</td><td class="cat">' + DK.Posts.catTag(p.category) + '</td><td class="title"><a href="board-view.html?id=' + p.id + '">' + DK.esc(p.title) + '</a></td><td class="writer">' + DK.esc(DK.Posts.author(p)) + '</td><td class="date">' + DK.esc(p.date) + '</td></tr>';
   }).join('') : '<tr><td colspan="5" class="empty">' + (kw ? '검색 결과가 없습니다. 다른 검색어를 입력해 보세요.' : (cat ? cat + ' 게시판에 등록된 글이 없습니다.' : '등록된 게시글이 없습니다.')) + '</td></tr>';
   /* 페이지 번호는 10개씩 묶어서 보여 준다 */
   DK.pager(document.getElementById('pager'), page, pages, function (p) { page = p; render(); });

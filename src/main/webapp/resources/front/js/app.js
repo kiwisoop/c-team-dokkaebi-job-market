@@ -12,6 +12,11 @@
 
   function seed() {
     seedDemo();
+    /* 학과·재학 구분이 생기기 전에 만들어진 시연 계정에 기본값을 채운다 */
+    var DEMO_PROFILE = { student1: ['컴퓨터공학과', '재학생'], alumni1: ['컴퓨터공학과', '졸업생'] };
+    var us = Store.get(K.users, []), fixed = false;
+    us.forEach(function (u) { var d = DEMO_PROFILE[u.id]; if (d && !u.dept) { u.dept = d[0]; u.status = d[1]; fixed = true; } });
+    if (fixed) Store.set(K.users, us);
     /* 고용24 공채속보 실데이터(js/work24-data.js)가 있으면 시연용 공고 대신 사용한다. 새로 받은 데이터일 때만 교체 */
     if (w.WORK24_JOBS && Store.get(K.work24, '') !== w.WORK24_FETCHED_AT) {
       var t = today();
@@ -34,8 +39,8 @@
     if (Store.get(K.seeded, false)) return;
     Store.set(K.users, [
       { id: 'admin', pw: 'admin1234!', name: '관리자', email: 'admin@mokpo.ac.kr', role: 'ADMIN', interests: [] },
-      { id: 'student1', pw: 'student1!', name: '이서연', email: 'student1@mokpo.ac.kr', role: 'USER', interests: ['IT·개발'] },
-      { id: 'alumni1', pw: 'alumni1234!', name: '김가온', email: 'alumni1@mail.com', role: 'USER', interests: [] }
+      { id: 'student1', pw: 'student1!', name: '이서연', email: 'student1@mokpo.ac.kr', dept: '컴퓨터공학과', status: '재학생', role: 'USER', interests: ['IT·개발'] },
+      { id: 'alumni1', pw: 'alumni1234!', name: '김가온', email: 'alumni1@mail.com', dept: '컴퓨터공학과', status: '졸업생', role: 'USER', interests: [] }
     ]);
     Store.set(K.jobs, SEED_JOBS);
     Store.set(K.posts, SEED_POSTS);
@@ -118,14 +123,25 @@
   /* 게시글 구분(재학생/졸업생/일반)이 없는 예전 시연 데이터는 목업 원본에서, 그래도 없으면 '일반'으로 읽는다 */
   var Posts = {
     all: function () {
-      var seed = w.SEED_POSTS || [];
+      var seed = w.SEED_POSTS || [], users = Store.get(K.users, []);
       return Store.get(K.posts, []).map(function (p) {
-        if (!p.category) {
-          var s = seed.filter(function (x) { return x.id === p.id && x.writerId === p.writerId; })[0];
-          p.category = s && s.category ? s.category : '일반';
+        var s = seed.filter(function (x) { return x.id === p.id && x.writerId === p.writerId; })[0];
+        if (!p.category) p.category = s && s.category ? s.category : '일반';
+        /* 학과·이름 공개 여부가 없는 예전 글: 시연 원본 → 글쓴이 회원 정보 순으로 채운다 */
+        if (p.dept == null) {
+          var wr = users.filter(function (x) { return x.id === p.writerId; })[0];
+          p.dept = s && s.dept != null ? s.dept : (wr && wr.dept) || '';
+          if (p.anon == null) p.anon = !!(s && s.anon);
         }
         return p;
       });
+    },
+    /* 게시판에 보이는 글쓴이: 학과 + (공개한 경우) 이름. 이름을 숨긴 글은 학과만 보인다 */
+    author: function (p) {
+      var wr = Store.get(K.users, []).filter(function (x) { return x.id === p.writerId; })[0];
+      if (wr && wr.role === 'ADMIN') return '관리자';
+      var dept = p.dept || '학과 미입력';
+      return p.anon ? dept + ' · 이름 비공개' : dept + ' · ' + p.writer;
     },
     catTag: function (c) {
       var cls = { '재학생': '', '졸업생': 'navy', '일반': 'gray' };
@@ -255,6 +271,34 @@
     });
   }
 
+  /* 관심 분야 알림 등록 창: 회원가입 후 처음 로그인할 때 한 번 뜬다.
+   * 어느 버튼(알림 받기·나중에 할게요·×·Esc)으로 닫든 처음 로그인 표시를 지우고 onDone(고른 분야 또는 null)을 한 번 부른다 */
+  function askInterests(userId, onDone) {
+    var m = openModal('<div class="modal-head"><h2 style="margin:0">관심 분야 알림 등록</h2><button class="x" data-close aria-label="닫기">×</button></div>' +
+      '<p class="muted" style="margin-top:0">처음 오셨네요. 관심 분야를 고르면 그 분야에 새 공고가 올라올 때 알림으로 알려 드립니다. 나중에 맞춤 알림 메뉴에서 언제든 바꿀 수 있습니다.</p>' +
+      '<div class="chips" role="group" aria-label="관심 분야">' + (w.FIELDS || []).map(function (f) {
+        return '<label class="chip"><input type="checkbox" value="' + esc(f) + '"><span>' + esc(f) + '</span></label>';
+      }).join('') + '</div><p class="error-msg" id="int-err" role="alert"></p>' +
+      '<div class="btn-row" style="justify-content:flex-end"><button type="button" class="btn secondary" id="int-skip">나중에 할게요</button><button type="button" class="btn" id="int-save">알림 받기</button></div>');
+    var done = false, mo;
+    function finish(picked) {
+      if (done) return; done = true; mo.disconnect();
+      var us = Store.get(K.users, []);
+      us.forEach(function (x) { if (x.id === userId) { x.firstLogin = false; if (picked) x.interests = picked; } });
+      Store.set(K.users, us);
+      onDone(picked);
+    }
+    mo = new MutationObserver(function () { if (!document.getElementById('modal-back')) finish(null); });
+    mo.observe(document.body, { childList: true });
+    m.querySelector('#int-save').addEventListener('click', function () {
+      var picked = Array.prototype.map.call(m.querySelectorAll('.chips input:checked'), function (i) { return i.value; });
+      if (!picked.length) { m.querySelector('#int-err').textContent = '관심 분야를 하나 이상 골라 주세요. 지금 고르지 않으려면 "나중에 할게요"를 누르세요.'; return; }
+      mo.disconnect(); closeModal(true); finish(picked);
+    });
+    m.querySelector('#int-skip').addEventListener('click', function () { mo.disconnect(); closeModal(true); finish(null); });
+    m.addEventListener('change', function () { m.querySelector('#int-err').textContent = ''; });
+  }
+
   function confirmBox(msg, onYes) {
     var m = openModal('<p style="margin-top:0">' + esc(msg) + '</p><div class="btn-row" style="justify-content:flex-end"><button class="btn secondary" data-close>취소</button><button class="btn danger" id="cf-yes">확인</button></div>');
     m.querySelector('#cf-yes').addEventListener('click', function () { closeModal(); onYes(); });
@@ -271,6 +315,7 @@
     var here = location.pathname.split('/').pop() || 'index.html';
     return here === 'index.html' && !location.search ? 'login.html' : 'login.html?next=' + encodeURIComponent(here + location.search);
   }
+  var askedInterests = false;
   function renderChrome(active) {
     var u = SERVER_BASE !== null ? null : Auth.current(), n = u ? Noti.unread() : 0;
     function link(href, key, label, extra) {
@@ -339,6 +384,16 @@
     var main = document.querySelector('main');
     if (main && !main.id) main.id = 'main';
     if (main) main.setAttribute('tabindex', '-1');
+    /* 회원가입 후 처음 로그인: 들어온 화면(보통 메인)을 뒤에 띄워 둔 채 관심 분야 알림 등록 창을 한 번 띄운다 */
+    if (u && u.firstLogin && !askedInterests && active !== 'login' && active !== 'signup') {
+      askedInterests = true;
+      setTimeout(function () {
+        askInterests(u.id, function (picked) {
+          toast(picked ? '관심 분야 ' + picked.length + '개를 등록했습니다. 새 공고가 올라오면 알려 드릴게요.' : '관심 분야는 맞춤 알림 메뉴에서 언제든 정할 수 있습니다.', 'ok');
+          if (picked && active === 'alerts') setTimeout(function () { location.reload(); }, 900);
+        });
+      }, 600);
+    }
     /* 서버(Spring Security) 로그인 상태 반영: 관리자 계정이면 메뉴에 '관리자' 링크를 붙인다 */
     try {
       var base = location.pathname.indexOf('/resources/front/') > -1 ? location.pathname.split('/resources/front/')[0] : '';
@@ -397,6 +452,6 @@
 
   seed();
   w.DK = { K: K, Store: Store, Auth: Auth, Noti: Noti, Posts: Posts, segTabs: segTabs, esc: esc, now: now, today: today, qs: qs, nextId: nextId, safeUrl: safeUrl,
-    toast: toast, openModal: openModal, closeModal: closeModal, confirmBox: confirmBox, renderChrome: renderChrome, setErr: setErr, backToList: backToList, pager: pager,
+    toast: toast, openModal: openModal, closeModal: closeModal, confirmBox: confirmBox, renderChrome: renderChrome, setErr: setErr, backToList: backToList, pager: pager, askInterests: askInterests,
     resetDemo: function () { try { Object.keys(K).forEach(function (k) { localStorage.removeItem(K[k]); }); } catch (e) {} location.reload(); } };
 })(window);

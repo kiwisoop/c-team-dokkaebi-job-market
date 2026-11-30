@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>목깨비의 취업시장</title>
-<link rel="stylesheet" href="css/style.css?v=20261130p">
+<link rel="stylesheet" href="css/style.css?v=20261130q">
 <link rel="icon" type="image/png" href="img/favicon.png?v=3">
 </head>
 <body>
@@ -85,8 +85,8 @@
     <section class="sec" id="guide-card" aria-labelledby="h-guide">
       <div class="sec-head"><h2 id="h-guide">맞춤 알림 이용 안내</h2></div>
       <ol class="guide-steps">
-        <li><strong>회원가입</strong><span>아이디, 비밀번호, 이름, 이메일만 입력하면 됩니다.</span></li>
-        <li><strong>관심 분야 선택</strong><span>맞춤 알림 메뉴에서 받고 싶은 분야를 고릅니다.</span></li>
+        <li><strong>회원가입</strong><span>아이디, 비밀번호, 이름, 이메일과 학과, 재학 구분을 입력합니다.</span></li>
+        <li><strong>관심 분야 선택</strong><span>가입 후 처음 로그인할 때 뜨는 창에서 고르고, 맞춤 알림 메뉴에서 언제든 바꿀 수 있습니다.</span></li>
         <li><strong>새 공고 알림 확인</strong><span>관심 분야에 공고가 등록되면 알림으로 알려 드립니다.</span></li>
       </ol>
       <div class="btn-row guide-actions"><a class="btn" href="signup.html">회원가입</a><a class="btn secondary" href="login.html">로그인</a></div>
@@ -95,9 +95,9 @@
 </main>
 <footer id="app-footer"></footer>
 
-<script src="js/data.js?v=20261130c"></script>
+<script src="js/data.js?v=20261130d"></script>
 <script src="js/work24-data.js?v=20261130c"></script>
-<script src="js/app.js?v=20261130o"></script>
+<script src="js/app.js?v=20261130r"></script>
 <script src="js/jobs.js?v=20261130c"></script>
 <script>
 DK.renderChrome('home');
@@ -235,7 +235,7 @@ renderJobs();
 /* 게시판 최신글 (구분 표시) */
 var posts = DK.Posts.all().sort(function (a, b) { return b.id - a.id; }).slice(0, 5);
 document.getElementById('post-rows').innerHTML = posts.length ? posts.map(function (p) {
-  return '<li><a class="row simple" href="board-view.html?id=' + p.id + '"><span class="pl-title">' + DK.Posts.catTag(p.category) + ' ' + esc(p.title) + '</span><span class="pl-date">' + esc(p.writer) + '<span class="sep">' + esc(p.date) + '</span></span></a></li>';
+  return '<li><a class="row simple" href="board-view.html?id=' + p.id + '"><span class="pl-title">' + DK.Posts.catTag(p.category) + ' ' + esc(p.title) + '</span><span class="pl-date">' + esc(DK.Posts.author(p)) + '<span class="sep">' + esc(p.date) + '</span></span></a></li>';
 }).join('') : '<li class="empty">등록된 게시글이 없습니다.</li>';
 
 /* 로그인 시 내 알림 */

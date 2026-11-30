@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>게시글 - 목깨비의 취업시장</title>
-<link rel="stylesheet" href="css/style.css?v=20261130p">
+<link rel="stylesheet" href="css/style.css?v=20261130q">
 <link rel="icon" type="image/png" href="img/favicon.png?v=3">
 </head>
 <body>
@@ -19,9 +19,9 @@
   <article id="view"></article>
 </main>
 <footer id="app-footer"></footer>
-<script src="js/data.js?v=20261130c"></script>
+<script src="js/data.js?v=20261130d"></script>
 <script src="js/work24-data.js?v=20261130c"></script>
-<script src="js/app.js?v=20261130o"></script>
+<script src="js/app.js?v=20261130r"></script>
 <script>
 DK.renderChrome('board');
 var id = +DK.qs('id');
@@ -35,7 +35,7 @@ if (!p) {
   /* 수정·삭제: 작성자 본인 또는 관리자 */
   var canEdit = !!u && (u.id === p.writerId || u.role === 'ADMIN');
   v.innerHTML = '<div class="post-head"><h2>' + DK.esc(p.title) + '</h2>' +
-    '<dl class="post-info"><div><dt>구분</dt><dd>' + DK.Posts.catTag(p.category) + '</dd></div><div><dt>이름</dt><dd>' + DK.esc(p.writer) + '</dd></div><div><dt>날짜</dt><dd>' + DK.esc(p.date) + '</dd></div></dl></div>' +
+    '<dl class="post-info"><div><dt>구분</dt><dd>' + DK.Posts.catTag(p.category) + '</dd></div><div><dt>작성자</dt><dd>' + DK.esc(DK.Posts.author(p)) + '</dd></div><div><dt>날짜</dt><dd>' + DK.esc(p.date) + '</dd></div></dl></div>' +
     '<div class="post-body">' + DK.esc(p.content) + '</div>' +
     '<div class="post-actions"><div class="btn-row"><a class="btn secondary" id="to-list" href="board.html?cat=' + encodeURIComponent(p.category) + '">목록</a><button type="button" class="btn secondary" id="print">인쇄</button></div>' +
     (canEdit ? '<div class="btn-row"><a class="btn" href="board-form.html?id=' + p.id + '">수정</a><button type="button" class="btn danger" id="del">삭제</button></div>' : '') + '</div>';

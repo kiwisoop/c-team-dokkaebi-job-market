@@ -5,7 +5,7 @@
 <script>/* 서버로 서비스될 때는 서버의 로그인/회원가입 화면을 사용한다 */(function(){var p=location.pathname,i=p.indexOf('/resources/front/');if(location.protocol.indexOf('http')===0&&i>-1){location.replace(p.slice(0,i)+'/member/login');}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>로그인 - 목깨비의 취업시장</title>
-<link rel="stylesheet" href="css/style.css?v=20261130p">
+<link rel="stylesheet" href="css/style.css?v=20261130q">
 <link rel="icon" type="image/png" href="img/favicon.png?v=3">
 </head>
 <body>
@@ -32,9 +32,9 @@
   </div>
 </main>
 <footer id="app-footer"></footer>
-<script src="js/data.js?v=20261130c"></script>
+<script src="js/data.js?v=20261130d"></script>
 <script src="js/work24-data.js?v=20261130c"></script>
-<script src="js/app.js?v=20261130o"></script>
+<script src="js/app.js?v=20261130r"></script>
 <script>
 DK.renderChrome('login');
 document.getElementById('form').addEventListener('submit', function (e) {
@@ -45,11 +45,12 @@ document.getElementById('form').addEventListener('submit', function (e) {
   if (!pw.value) { DK.setErr(pw, '비밀번호를 입력해 주세요.'); ok = false; }
   if (!ok) return;
   if (!DK.Auth.login(id.value.trim(), pw.value)) { DK.setErr(pw, '아이디 또는 비밀번호가 올바르지 않습니다.'); DK.toast('로그인에 실패했습니다.', 'err'); return; }
-  DK.toast('로그인 되었습니다.', 'ok');
   var next = DK.qs('next');
   /* 오픈 리다이렉트 방지: 같은 폴더의 .html 상대경로만 허용 */
   if (!next || !/^[\w\-]+\.html(\?[\w=&%\-+.]*)?$/.test(next)) next = 'index.html';
   /* 로그인 화면은 기록에서 지워, 이동한 뒤 뒤로 가기를 눌러도 로그인 화면으로 돌아오지 않게 한다 */
+  /* 회원가입 후 처음 로그인이면 이동한 화면(보통 메인) 위에 관심 분야 알림 등록 창이 뜬다 (app.js renderChrome) */
+  DK.toast('로그인 되었습니다.', 'ok');
   setTimeout(function () { location.replace(next); }, 500);
 });
 </script>
