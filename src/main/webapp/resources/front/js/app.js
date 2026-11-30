@@ -176,6 +176,23 @@
     /* 웹폰트가 늦게 적용되면 탭 너비가 바뀌므로 한 번 더 맞춘다 */
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(box.querySelector('[aria-selected="true"]'), false); });
   }
+  /* 페이지 번호: 10개씩 묶어서 보여 준다.  « 처음 · ‹ 이전 10페이지 · 번호 10개 · 다음 10페이지 › · 끝 » */
+  var PAGE_BLOCK = 10;
+  function pager(box, page, pages, onGo) {
+    box.setAttribute('role', 'navigation');
+    box.setAttribute('aria-label', '페이지 이동');
+    if (pages <= 1) { box.innerHTML = ''; box.onclick = null; return; }
+    var start = Math.floor((page - 1) / PAGE_BLOCK) * PAGE_BLOCK + 1, end = Math.min(start + PAGE_BLOCK - 1, pages);
+    function btn(p, label, aria, off, on) {
+      return '<button type="button" data-p="' + p + '"' + (on ? ' class="on" aria-current="page"' : '') + (off ? ' disabled' : '') +
+        ' aria-label="' + aria + '">' + label + '</button>';
+    }
+    var h = btn(1, '«', '처음 페이지', page === 1) + btn(start - 1, '‹', '이전 ' + PAGE_BLOCK + '페이지', start === 1);
+    for (var i = start; i <= end; i++) h += btn(i, i, i + '페이지', false, i === page);
+    h += btn(end + 1, '›', '다음 ' + PAGE_BLOCK + '페이지', end === pages) + btn(pages, '»', '마지막 페이지(' + pages + ')', page === pages);
+    box.innerHTML = h;
+    box.onclick = function (e) { var b = e.target.closest('button'); if (b && !b.disabled) onGo(+b.dataset.p); };
+  }
   function toast(msg, type) {
     var wrap = document.querySelector('.toast-wrap');
     if (!wrap) { wrap = document.createElement('div'); wrap.className = 'toast-wrap'; wrap.setAttribute('role', 'status'); document.body.appendChild(wrap); }
@@ -259,9 +276,23 @@
     function link(href, key, label, extra) {
       return '<a href="' + href + '"' + (active === key ? ' class="active" aria-current="page"' : '') + '>' + label + (extra || '') + '</a>';
     }
-    var menu = link(jobsHref(), 'jobs', '채용정보') + link('board.html', 'board', '정보공유 게시판') +
-      link(SERVER_BASE !== null ? SERVER_BASE + '/alerts' : 'alerts.html', 'alerts', '맞춤 알림', n ? '<span class="badge">' + n + '<span class="sr-only">건 읽지 않음</span></span>' : '') +
-      link('about.html', 'about', '서비스 소개');
+    /* 하위 메뉴: 마우스를 올리거나 키보드로 들어가면 아래로 펼쳐진다. 위 메뉴 이름을 누르면 전체 목록,
+     * 하위 항목을 누르면 그 조건으로 바로 검색한다 (모바일 메뉴에서는 옆의 펼치기 버튼으로 연다) */
+    function dropdown(href, key, label, groups) {
+      return '<div class="nav-item">' + link(href, key, label) +
+        '<button type="button" class="sub-toggle" aria-expanded="false" aria-label="' + label + ' 하위 메뉴 펼치기"><span aria-hidden="true"></span></button>' +
+        '<div class="sub">' + groups.map(function (g) {
+          return '<div class="sub-col' + (g.wide ? ' wide' : '') + '">' + (g.title ? '<p class="sub-title">' + g.title + '</p>' : '') +
+            '<ul>' + g.items.map(function (it) { return '<li><a href="' + it[1] + '">' + esc(it[0]) + '</a></li>'; }).join('') + '</ul></div>';
+        }).join('') + '</div></div>';
+    }
+    var jobMenu = [
+      { title: '기업 구분', items: [['전체 공고', 'jobs.html']].concat((w.COMPANY_TYPES || []).map(function (t) { return [t, 'jobs.html?type=' + encodeURIComponent(t)]; })) },
+      { title: '분야', wide: true, items: (w.FIELDS || []).map(function (f) { return [f, 'jobs.html?field=' + encodeURIComponent(f)]; }) }
+    ];
+    var boardMenu = [{ items: [['전체 글', 'board.html']].concat((w.POST_CATS || []).map(function (c) { return [c + ' 게시판', 'board.html?cat=' + encodeURIComponent(c)]; })) }];
+    var menu = dropdown(jobsHref(), 'jobs', '채용정보', jobMenu) + dropdown('board.html', 'board', '정보공유 게시판', boardMenu) +
+      link(SERVER_BASE !== null ? SERVER_BASE + '/alerts' : 'alerts.html', 'alerts', '맞춤 알림', n ? '<span class="badge">' + n + '<span class="sr-only">건 읽지 않음</span></span>' : '');
     var acct = u ? '<span class="user-name">' + esc(u.name) + '님' + (u.role === 'ADMIN' && u.name !== '관리자' ? '<span class="role">관리자</span>' : '') + '</span><a href="#" id="logout-link">로그아웃</a>'
       : (SERVER_BASE !== null
         ? '<a href="' + SERVER_BASE + '/member/login">로그인</a><a href="' + SERVER_BASE + '/member/signup">회원가입</a>'
@@ -271,6 +302,7 @@
       h.className = 'site-header';
       h.innerHTML = '<a class="skip-link" href="#main">본문 바로가기</a>' +
         '<div class="util-bar"><div class="container"><p class="util-desc">목포대 재학생·졸업생을 위한 통합 취업정보 서비스</p>' +
+        /* 서비스 소개는 상단 메뉴에 두지 않고 아래 푸터 링크로만 들어간다 */
         '<div class="util-menu"><div class="acct">' + acct + '</div></div></div></div>' +
         '<div class="gnb-wrap"><div class="container">' +
         '<a class="logo" href="index.html">' + EMBLEM + '<span>목깨비의 취업시장</span></a>' +
@@ -280,6 +312,23 @@
       mb.addEventListener('click', function () {
         var o = document.getElementById('nav').classList.toggle('open');
         mb.setAttribute('aria-expanded', o); mb.setAttribute('aria-label', o ? '주 메뉴 닫기' : '주 메뉴 열기');
+      });
+      Array.prototype.forEach.call(h.querySelectorAll('.nav-item'), function (item) {
+        var t = item.querySelector('.sub-toggle'), name = item.querySelector('a').textContent;
+        /* 모바일 메뉴: 펼치기 버튼으로 하위 메뉴를 연다 */
+        t.addEventListener('click', function () {
+          item.classList.remove('closed');
+          var o = item.classList.toggle('open');
+          t.setAttribute('aria-expanded', o); t.setAttribute('aria-label', name + ' 하위 메뉴 ' + (o ? '접기' : '펼치기'));
+        });
+        /* 데스크톱: Esc 를 누르면 하위 메뉴를 닫고 위 메뉴로 초점을 돌린다 */
+        item.addEventListener('keydown', function (e) {
+          if (e.key !== 'Escape' || document.getElementById('nav').classList.contains('open')) return;
+          item.classList.add('closed'); item.querySelector('a').focus(); e.stopPropagation();
+        });
+        item.addEventListener('mouseenter', function () { item.classList.remove('closed'); });
+        item.addEventListener('mouseleave', function () { item.classList.remove('closed'); });
+        item.addEventListener('focusout', function (e) { if (!item.contains(e.relatedTarget)) item.classList.remove('closed'); });
       });
       /* 목록에서 탭·검색을 바꾼 뒤 누를 수도 있으니 누르는 순간의 주소로 다시 맞춘다 */
       var li = h.querySelector('.acct a[href^="login.html"]');
@@ -348,6 +397,6 @@
 
   seed();
   w.DK = { K: K, Store: Store, Auth: Auth, Noti: Noti, Posts: Posts, segTabs: segTabs, esc: esc, now: now, today: today, qs: qs, nextId: nextId, safeUrl: safeUrl,
-    toast: toast, openModal: openModal, closeModal: closeModal, confirmBox: confirmBox, renderChrome: renderChrome, setErr: setErr, backToList: backToList,
+    toast: toast, openModal: openModal, closeModal: closeModal, confirmBox: confirmBox, renderChrome: renderChrome, setErr: setErr, backToList: backToList, pager: pager,
     resetDemo: function () { try { Object.keys(K).forEach(function (k) { localStorage.removeItem(K[k]); }); } catch (e) {} location.reload(); } };
 })(window);

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>채용정보 - 목깨비의 취업시장</title>
-<link rel="stylesheet" href="css/style.css?v=20261130l">
+<link rel="stylesheet" href="css/style.css?v=20261130p">
 <link rel="icon" type="image/png" href="img/favicon.png?v=3">
 </head>
 <body>
@@ -56,7 +56,7 @@
 
 <script src="js/data.js?v=20261130c"></script>
 <script src="js/work24-data.js?v=20261130c"></script>
-<script src="js/app.js?v=20261130k"></script>
+<script src="js/app.js?v=20261130o"></script>
 <script src="js/jobs.js?v=20261130c"></script>
 <script>
 DK.renderChrome('jobs');
@@ -67,7 +67,7 @@ $('f-region').innerHTML = '<option value="">전체</option><optgroup label="권�
   return '<option value="area:' + DK.esc(a) + '">' + DK.esc(a) + ' (' + DK.esc(Jobs.AREAS[a].join(', ')) + ')</option>';
 }).join('') + '</optgroup><optgroup label="시·도">' + REGIONS.map(function (v) { return '<option>' + DK.esc(v) + '</option>'; }).join('') + '</optgroup>'; fill('f-career', CAREERS, '전체'); fill('f-emp', EMP_TYPES, '전체');
 
-var PER = 8, page = 1, cmp = [];
+var PER = 10, page = 1, cmp = []; /* 한 페이지에 공고 10개 */
 
 function filtered() {
   var q = $('q').value.trim().toLowerCase(), t = $('f-ctype').value, f = $('f-field').value, r = $('f-region').value, c = $('f-career').value, e = $('f-emp').value, s = $('f-status').value;
@@ -89,9 +89,8 @@ function render() {
   $('list').innerHTML = list.length ? list.slice((page - 1) * PER, page * PER).map(function (j) { return Jobs.card(j, { compare: true }); }).join('') :
     '<div class="empty">조건에 맞는 공고가 없습니다.<br>검색어나 필터를 바꿔 보세요.</div>';
   $('list').querySelectorAll('[data-cmp]').forEach(function (cb) { cb.checked = cmp.indexOf(+cb.dataset.cmp) > -1; });
-  var h = '';
-  if (pages > 1) { for (var i = 1; i <= pages; i++) h += '<button type="button" class="' + (i === page ? 'on' : '') + '" data-p="' + i + '"' + (i === page ? ' aria-current="page"' : '') + ' aria-label="' + i + '페이지">' + i + '</button>'; }
-  $('pager').innerHTML = h;
+  /* 페이지 번호는 10개씩 묶어서 보여 준다 */
+  DK.pager($('pager'), page, pages, function (p) { page = p; render(); document.querySelector('.result-info').scrollIntoView({ block: 'start' }); });
   updateBar();
   saveState();
 }
@@ -137,7 +136,6 @@ $('filter-toggle').addEventListener('click', function () {
   var open = document.querySelector('.search-box').classList.toggle('filters-open');
   this.setAttribute('aria-expanded', open);
 });
-$('pager').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { page = +b.dataset.p; render(); document.querySelector('.result-info').scrollIntoView({ block: 'start' }); } });
 $('search-btn').addEventListener('click', function () { page = 1; render(); });
 $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { page = 1; render(); } });
 ['f-ctype', 'f-field', 'f-region', 'f-career', 'f-emp', 'f-status', 'only-saved', 'sort'].forEach(function (id) { $(id).addEventListener('change', function () { page = 1; render(); }); });

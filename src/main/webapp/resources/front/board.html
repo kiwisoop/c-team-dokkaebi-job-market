@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정보공유 게시판 - 목깨비의 취업시장</title>
-<link rel="stylesheet" href="css/style.css?v=20261130l">
+<link rel="stylesheet" href="css/style.css?v=20261130p">
 <link rel="icon" type="image/png" href="img/favicon.png?v=3">
 </head>
 <body>
@@ -41,7 +41,7 @@
 <footer id="app-footer"></footer>
 <script src="js/data.js?v=20261130c"></script>
 <script src="js/work24-data.js?v=20261130c"></script>
-<script src="js/app.js?v=20261130k"></script>
+<script src="js/app.js?v=20261130o"></script>
 <script>
 DK.renderChrome('board');
 /* 구분·검색어·페이지는 주소에 남겨, 글을 보고 뒤로 오거나 새로고침해도 보던 목록이 그대로 나온다 */
@@ -76,13 +76,10 @@ function render() {
   document.getElementById('rows').innerHTML = slice.length ? slice.map(function (p) {
     return '<tr><td class="num">' + p.id + '</td><td class="cat">' + DK.Posts.catTag(p.category) + '</td><td class="title"><a href="board-view.html?id=' + p.id + '">' + DK.esc(p.title) + '</a></td><td class="writer">' + DK.esc(p.writer) + '</td><td class="date">' + DK.esc(p.date) + '</td></tr>';
   }).join('') : '<tr><td colspan="5" class="empty">' + (kw ? '검색 결과가 없습니다. 다른 검색어를 입력해 보세요.' : (cat ? cat + ' 게시판에 등록된 글이 없습니다.' : '등록된 게시글이 없습니다.')) + '</td></tr>';
-  var h = '<button type="button" ' + (page === 1 ? 'disabled' : '') + ' data-p="' + (page - 1) + '" aria-label="이전 페이지">‹</button>';
-  for (var i = 1; i <= pages; i++) h += '<button type="button" class="' + (i === page ? 'on' : '') + '" data-p="' + i + '"' + (i === page ? ' aria-current="page"' : '') + ' aria-label="' + i + '페이지">' + i + '</button>';
-  h += '<button type="button" ' + (page === pages ? 'disabled' : '') + ' data-p="' + (page + 1) + '" aria-label="다음 페이지">›</button>';
-  document.getElementById('pager').innerHTML = h;
+  /* 페이지 번호는 10개씩 묶어서 보여 준다 */
+  DK.pager(document.getElementById('pager'), page, pages, function (p) { page = p; render(); });
   saveState();
 }
-document.getElementById('pager').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && !b.disabled) { page = +b.dataset.p; render(); } });
 function doSearch() { kwRaw = document.getElementById('kw').value; kw = kwRaw.trim().toLowerCase(); page = 1; render(); }
 document.getElementById('kw-btn').addEventListener('click', doSearch);
 document.getElementById('kw').addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });

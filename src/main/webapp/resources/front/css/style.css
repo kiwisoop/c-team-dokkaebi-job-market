@@ -66,13 +66,13 @@ h1 { font-size: 1.875rem; } h2 { font-size: 1.3125rem; } h3 { font-size: 1.125re
 .logo:hover { text-decoration: none; }
 .emblem { width: auto; height: 50px; flex: none; }
 .nav { display: flex; align-self: stretch; gap: 4px; }
-.nav a {
+.nav > a, .nav-item > a {
   display: flex; align-items: center; gap: 6px; padding: 0 20px;
   color: var(--text); font-weight: 700; font-size: 1.125rem;
   border-bottom: 3px solid transparent; margin-bottom: -1px;
 }
-.nav a:hover { color: var(--primary); text-decoration: none; }
-.nav a.active { color: var(--primary); border-bottom-color: var(--primary); }
+.nav > a:hover, .nav-item > a:hover { color: var(--primary); text-decoration: none; }
+.nav > a.active, .nav-item > a.active { color: var(--primary); border-bottom-color: var(--primary); }
 .menu-btn { display: none; background: none; border: 1px solid var(--line); border-radius: var(--radius); width: 44px; height: 44px; padding: 11px 10px; cursor: pointer; flex-direction: column; justify-content: space-between; }
 .menu-btn span { display: block; height: 2px; background: var(--text); }
 
@@ -422,7 +422,7 @@ html.modal-open { overflow: hidden; }
 @media (max-width: 1024px) {
   .home-top-grid { grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; }
   .search-panel h1 { font-size: 1.875rem; }
-  .nav a { padding: 0 14px; font-size: 1.0625rem; }
+  .nav > a, .nav-item > a { padding: 0 14px; font-size: 1.0625rem; }
 }
 @media (max-width: 900px) {
   .util-desc { display: none; }
@@ -455,8 +455,8 @@ html.modal-open { overflow: hidden; }
     box-shadow: 0 6px 12px rgba(11, 42, 74, .08);
   }
   .nav.open { display: flex; }
-  .nav a { padding: 14px 16px; border-bottom: 1px solid var(--line); margin: 0; }
-  .nav a.active { border-bottom-color: var(--line); box-shadow: inset 4px 0 0 var(--primary); background: var(--primary-soft); }
+  .nav > a, .nav-item > a { padding: 14px 16px; border-bottom: 1px solid var(--line); margin: 0; }
+  .nav > a.active, .nav-item > a.active { border-bottom-color: var(--line); box-shadow: inset 4px 0 0 var(--primary); background: var(--primary-soft); }
   .page-head { padding: 14px 0 22px; }
   .breadcrumb ol { margin-bottom: 12px; }
   .page { padding-top: 24px; padding-bottom: 56px; }
@@ -699,3 +699,44 @@ html.modal-open { overflow: hidden; }
 
 /* 서비스 소개: 운영 방식 */
 .about-ops { margin: 0 0 20px; }
+
+/* 페이지 번호: 모바일에서는 버튼을 조금 줄여 한 줄에 최대한 담는다 */
+@media (max-width: 480px) {
+  .pagination { gap: 3px; }
+  .pagination button { min-width: 30px; height: 34px; padding: 0 4px; font-size: .875rem; }
+}
+
+/* ---------- 주 메뉴 하위 메뉴 (채용정보 · 정보공유 게시판) ---------- */
+.nav-item { position: relative; display: flex; }
+.sub-toggle { display: none; }
+.nav-item .sub {
+  position: absolute; top: 100%; left: 0; z-index: 60; display: flex; gap: 28px; min-width: 100%;
+  padding: 16px 22px 18px; background: #fff; border: 1px solid var(--line); border-top: 2px solid var(--navy);
+  box-shadow: 0 10px 24px rgba(11, 42, 74, .10);
+  opacity: 0; visibility: hidden; transform: translateY(-4px);
+  transition: opacity .16s ease, transform .16s ease, visibility 0s linear .16s;
+}
+.nav-item:hover .sub, .nav-item:focus-within .sub { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.nav-item.closed .sub { opacity: 0; visibility: hidden; }
+.sub-col { min-width: 120px; }
+.sub-col.wide ul { columns: 2; column-gap: 22px; }
+.sub-title { margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .8125rem; font-weight: 700; }
+.sub ul { list-style: none; margin: 0; padding: 0; }
+.sub li { break-inside: avoid; }
+.sub li a { display: block; padding: 6px 2px; color: var(--text); font-size: .9375rem; white-space: nowrap; }
+.sub li a:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .nav-item .sub { transition: none; transform: none; } }
+@media (max-width: 720px) {
+  .nav-item { flex-wrap: wrap; }
+  .nav-item > a { flex: 1 1 auto; padding-right: 56px; }
+  .sub-toggle { display: grid; place-items: center; position: absolute; top: 4px; right: 6px; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .sub-toggle span { width: 9px; height: 9px; margin-top: -4px; border-right: 2px solid var(--text-2); border-bottom: 2px solid var(--text-2); transform: rotate(45deg); }
+  .nav-item.open .sub-toggle span { margin-top: 4px; transform: rotate(-135deg); }
+  .nav-item .sub {
+    position: static; display: none; flex: 1 1 100%; flex-direction: column; gap: 10px; min-width: 0;
+    padding: 10px 16px 14px 28px; border: 0; border-bottom: 1px solid var(--line); background: var(--surface);
+    box-shadow: none; opacity: 1; visibility: visible; transform: none; transition: none;
+  }
+  .nav-item.open .sub { display: flex; opacity: 1; visibility: visible; }
+  .sub-col.wide ul { columns: 2; }
+}
