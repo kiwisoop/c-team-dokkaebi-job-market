@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>서비스 소개 - 목깨비의 취업시장</title>
-<link rel="stylesheet" href="css/style.css?v=20261130k">
+<link rel="stylesheet" href="css/style.css?v=20261130l">
 <link rel="icon" type="image/png" href="img/favicon.png?v=3">
 </head>
 <body>
@@ -13,7 +13,7 @@
   <div class="container">
     <nav class="breadcrumb" aria-label="현재 위치"><ol><li><a href="index.html">홈</a></li><li aria-current="page">서비스 소개</li></ol></nav>
     <h1>서비스 소개</h1>
-    <p>여러 사이트에 흩어진 채용정보를 한곳에서 검색하고 비교할 수 있도록 만든 통합 채용정보 서비스입니다.</p>
+    <p>고용24와 공공데이터포털(잡알리오)의 채용공고를 모아, 한곳에서 검색하고 비교할 수 있게 만든 목포대 재학생·졸업생용 통합 채용정보 서비스입니다.</p>
   </div>
 </div>
 
@@ -21,31 +21,36 @@
   <section class="sec" aria-labelledby="h-purpose">
     <div class="sec-head"><h2 id="h-purpose">서비스 목적</h2></div>
     <div class="about-text">
-      <p>채용정보는 여러 구인·구직 사이트와 기업 홈페이지에 나뉘어 올라오고, 공고마다 근무 조건과 지원 자격을 적는 방식도 다릅니다. 그래서 맞는 공고를 찾으려면 여러 사이트를 돌아다니며 하나씩 확인해야 합니다.</p>
-      <p>목깨비의 취업시장은 목포대학교 재학생과 졸업생이 이런 수고 없이 공고를 한곳에서 찾고, 같은 형식으로 비교한 뒤 지원 경로까지 바로 확인할 수 있도록 만들었습니다.</p>
+      <p>채용정보는 고용24, 공공기관 채용 사이트, 기업 채용 페이지에 나뉘어 올라오고, 공고마다 근무 조건과 지원 자격을 적는 방식도 다릅니다. 그래서 맞는 공고를 찾으려면 여러 사이트를 돌아다니며 하나씩 확인해야 합니다.</p>
+      <p>목깨비의 취업시장은 공식 공공 API로 받은 공고를 같은 항목으로 정리해, 목포대학교 재학생과 졸업생이 공고를 한곳에서 찾고 비교한 뒤 지원 경로까지 바로 확인할 수 있도록 만들었습니다.</p>
     </div>
   </section>
 
   <section class="sec" aria-labelledby="h-features">
     <div class="sec-head"><h2 id="h-features">주요 기능</h2></div>
     <ul class="feature-grid">
-      <li><a href="jobs.html"><strong>채용정보 통합 검색</strong><span>기업 구분, 직무, 지역, 경력, 고용 형태 조건으로 공고를 찾습니다.</span></a></li>
+      <li><a href="jobs.html"><strong>채용정보 통합 검색</strong><span>기업 구분, 분야, 지역(권역), 경력, 고용 형태로 공고를 찾고, 상세 화면에서 담당 업무·지원 자격·전형 절차까지 확인합니다.</span></a></li>
       <li><a href="jobs.html"><strong>관심 공고 저장·비교</strong><span>마음에 드는 공고를 저장하고 최대 3개까지 조건을 나란히 비교합니다.</span></a></li>
-      <li><a href="board.html"><strong>정보공유 게시판</strong><span>재학생과 졸업생이 취업 후기, 스터디, 지역 소식을 나눕니다.</span></a></li>
-      <li><a href="alerts.html"><strong>맞춤 알림</strong><span>관심 분야를 고르면 새 공고가 등록될 때 알림을 받습니다.</span></a></li>
+      <li><a href="board.html"><strong>정보공유 게시판</strong><span>재학생·졸업생·일반 게시판으로 나눠 취업 후기, 스터디, 지역 소식을 나눕니다.</span></a></li>
+      <li><a href="alerts.html"><strong>맞춤 알림</strong><span>관심 분야를 고르면 그 분야의 새 공고와 관리자 공지를 알림으로 받습니다.</span></a></li>
     </ul>
   </section>
 
   <section class="sec" aria-labelledby="h-sources">
     <div class="sec-head"><h2 id="h-sources">채용정보 수집 출처</h2></div>
-    <p class="sec-desc">아래 출처의 공고를 모아 같은 항목으로 정리해 보여 드립니다. 지원은 각 공고의 원문 또는 지원 경로에서 진행합니다.</p>
+    <p class="sec-desc">아래 출처의 공고를 정해진 시간마다 받아 와, 공고명·기업·기업 구분·분야·지역·경력·고용 형태·모집 기간·지원 경로를 같은 형식으로 맞춰 보여 드립니다. 지원은 각 공고의 원문 또는 지원 경로에서 진행합니다.</p>
     <div class="table-scroll">
       <table class="info-table">
-        <caption class="sr-only">채용정보 수집 출처: 출처, 유형, 현재 수집된 공고 수</caption>
-        <thead><tr><th scope="col" style="width:200px">출처</th><th scope="col">유형</th><th scope="col" style="width:180px">수집된 공고</th></tr></thead>
-        <tbody id="source-rows"></tbody>
+        <caption class="sr-only">채용정보 수집 출처: 출처, 받는 방법, 갱신 주기</caption>
+        <thead><tr><th scope="col" style="width:220px">출처</th><th scope="col">받는 방법</th><th scope="col" style="width:160px">갱신</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">고용24</th><td>공채속보 OPEN-API (공고 목록·상세)</td><td class="c">매일 09시, 18시</td></tr>
+          <tr><th scope="row">공공데이터포털 (잡알리오)</th><td>공공기관 채용정보 조회서비스 API</td><td class="c">매일 09시, 18시</td></tr>
+          <tr><th scope="row">관리자 등록</th><td>관리자 페이지에서 공고를 직접 등록</td><td class="c">등록 즉시</td></tr>
+        </tbody>
       </table>
     </div>
+    <p class="sec-desc muted" id="demo-note"></p>
   </section>
 
   <section class="sec" aria-labelledby="h-guide">
@@ -71,20 +76,26 @@
         </dl>
       </div>
     </div>
-    <p class="sec-desc">공고마다 기업 구분, 직무(분야), 지역, 경력, 고용 형태, 모집 기간, 출처, 지원 경로를 같은 형식으로 보여 드립니다.</p>
+    <p class="sec-desc">공고 상세 화면에서는 담당 업무, 지원 자격, 전형 절차, 근무 조건, 제출 서류, 접수 방법, 문의처를 출처에서 받은 그대로 보여 드립니다. 출처에서 비어 있는 항목은 표시하지 않습니다.</p>
   </section>
 
   <section class="sec" aria-labelledby="h-team">
     <div class="sec-head"><h2 id="h-team">운영</h2></div>
     <p class="sec-desc">국립목포대학교 컴퓨터공학과 C팀이 정보시스템구축및관리 수업 프로젝트로 만들고 있습니다.</p>
+    <dl class="kv about-ops">
+      <dt>자동 수집</dt><dd>매일 09시와 18시에 고용24와 잡알리오의 공고를 새로 받아 옵니다.</dd>
+      <dt>관리자</dt><dd>공고 바로 갱신, 공지·메시지 발송, 공고 직접 등록, 회원 목록 확인을 관리자 페이지에서 합니다.</dd>
+      <dt>회원</dt><dd>로그인한 회원은 맞춤 알림을 받고 게시판에 글을 쓸 수 있습니다. 비밀번호는 암호화해 저장합니다.</dd>
+    </dl>
     <div class="table-scroll">
       <table class="info-table">
         <caption class="sr-only">운영 체계: 구분, 담당, 주요 역할</caption>
         <thead><tr><th scope="col" style="width:120px">구분</th><th scope="col" style="width:160px">담당</th><th scope="col">주요 역할</th></tr></thead>
         <tbody>
-          <tr><td class="c">PM</td><td class="c">최수인</td><td>프로젝트 일정과 범위 총괄, 요구사항 정리와 우선순위 결정</td></tr>
-          <tr><td class="c">QA</td><td class="c">서상원</td><td>요구사항 반영 여부 검토, 검색·저장·비교·지원 경로 기능 테스트</td></tr>
-          <tr><td class="c">SE</td><td class="c">김동주, 김가온</td><td>채용정보 출처 연계 조사와 데이터 설계, 기능과 사용자 화면 구현</td></tr>
+          <tr><td class="c">PM</td><td class="c">최수인</td><td>프로젝트 일정과 범위 총괄, 요구사항 정리와 변경 관리</td></tr>
+          <tr><td class="c">QA</td><td class="c">서상원</td><td>요구사항 반영 여부 검토와 기능 테스트, 화면(UI/UX) 개선</td></tr>
+          <tr><td class="c">SE</td><td class="c">김동주</td><td>회원가입·로그인, 관리자 페이지, 맞춤 알림 구현</td></tr>
+          <tr><td class="c">SE</td><td class="c">김가온</td><td>정보공유 게시판, 채용정보 수집(고용24·잡알리오) 연동과 자동 갱신 구현</td></tr>
         </tbody>
       </table>
     </div>
@@ -98,20 +109,13 @@
 <script src="js/jobs.js?v=20261130c"></script>
 <script>
 DK.renderChrome('about');
-var esc = DK.esc, jobs = Jobs.all();
-var SOURCE_TYPE = { '고용24': '공공 고용서비스 (공채속보)', '공공데이터포털': '공공기관 채용정보', '사람인': '민간 채용 사이트', '잡코리아': '민간 채용 사이트', '원티드': '민간 채용 사이트', '기업 홈페이지': '기업 채용 페이지' };
-/* 실제로 공고가 들어온 출처만 건수와 함께 보여 주고, 연계를 준비 중인 출처는 따로 표시한다 */
-var PLANNED = ['공공데이터포털'];
-var used = [];
-jobs.forEach(function (j) { if (used.indexOf(j.source) < 0) used.push(j.source); });
-document.getElementById('source-rows').innerHTML = used.map(function (s) {
-  var all = jobs.filter(function (j) { return j.source === s; });
-  var open = all.filter(function (j) { return j.status === '모집중'; }).length;
-  return '<tr><th scope="row">' + esc(s) + '</th><td>' + esc(SOURCE_TYPE[s] || '-') + '</td>' +
-    '<td class="c">' + all.length + '건 <span class="muted">(모집 중 ' + open + '건)</span></td></tr>';
-}).join('') + PLANNED.filter(function (s) { return used.indexOf(s) < 0; }).map(function (s) {
-  return '<tr><th scope="row">' + esc(s) + '</th><td>' + esc(SOURCE_TYPE[s]) + '</td><td class="c"><span class="muted">연계 준비 중</span></td></tr>';
-}).join('');
+/* 메인 화면 현황이 어떤 데이터를 기준으로 하는지 알려 준다 (받아 둔 고용24 공고 파일 기준) */
+var jobs = Jobs.all(), w24 = jobs.filter(function (j) { return j.source === '고용24'; });
+if (window.WORK24_FETCHED_AT && w24.length) {
+  var open = w24.filter(function (j) { return j.status === '모집중'; }).length;
+  document.getElementById('demo-note').textContent = '메인 화면의 채용정보 현황은 ' + window.WORK24_FETCHED_AT.slice(0, 10) + '에 받아 둔 고용24 공고 ' +
+    w24.length + '건(지금 모집 중 ' + open + '건)을 기준으로 합니다.';
+}
 </script>
 </body>
 </html>
