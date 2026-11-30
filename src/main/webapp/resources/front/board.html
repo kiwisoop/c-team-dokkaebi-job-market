@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정보공유 게시판 - 목깨비의 취업시장</title>
-<link rel="stylesheet" href="css/style.css?v=20261106c">
-<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="stylesheet" href="css/style.css?v=20261130k">
+<link rel="icon" type="image/png" href="img/favicon.png?v=3">
 </head>
 <body>
 <header id="app-header"></header>
@@ -39,23 +39,28 @@
   </div>
 </main>
 <footer id="app-footer"></footer>
-<script src="js/data.js?v=20261106c"></script>
-<script src="js/app.js?v=20261106c"></script>
+<script src="js/data.js?v=20261130c"></script>
+<script src="js/work24-data.js?v=20261130c"></script>
+<script src="js/app.js?v=20261130k"></script>
 <script>
 DK.renderChrome('board');
-var PER = 10, page = 1, kw = '';
+/* 구분·검색어·페이지는 주소에 남겨, 글을 보고 뒤로 오거나 새로고침해도 보던 목록이 그대로 나온다 */
+var PER = 10, page = Math.max(1, parseInt(DK.qs('page'), 10) || 1), kwRaw = DK.qs('q') || '', kw = kwRaw.trim().toLowerCase();
 var cat = POST_CATS.indexOf(DK.qs('cat')) > -1 ? DK.qs('cat') : '';
+document.getElementById('kw').value = kwRaw;
+function saveState() {
+  var p = new URLSearchParams();
+  if (cat) p.set('cat', cat); if (kwRaw.trim()) p.set('q', kwRaw.trim()); if (page > 1) p.set('page', page);
+  var s = p.toString();
+  try { history.replaceState(history.state, '', s ? '?' + s : location.pathname); } catch (e) {}
+}
 var allPosts = DK.Posts.all();
 
-/* 구분 탭: 전체 / 재학생 / 졸업생 / 일반 (선택한 구분은 주소에 남겨 뒤로 가기 때 유지) */
+/* 구분 탭: 전체 / 재학생 / 졸업생 / 일반 */
 DK.segTabs(document.getElementById('cat-tabs'), document.getElementById('board-panel'),
   [{ value: '', label: '전체', count: allPosts.length }].concat(POST_CATS.map(function (c) {
     return { value: c, label: c, count: allPosts.filter(function (p) { return p.category === c; }).length };
-  })), cat, function (v) {
-    cat = v; page = 1;
-    try { history.replaceState(null, '', cat ? '?cat=' + encodeURIComponent(cat) : location.pathname); } catch (e) {}
-    render();
-  });
+  })), cat, function (v) { cat = v; page = 1; render(); });
 
 function writeHref() { return 'board-form.html' + (cat ? '?cat=' + encodeURIComponent(cat) : ''); }
 function render() {
@@ -75,9 +80,10 @@ function render() {
   for (var i = 1; i <= pages; i++) h += '<button type="button" class="' + (i === page ? 'on' : '') + '" data-p="' + i + '"' + (i === page ? ' aria-current="page"' : '') + ' aria-label="' + i + '페이지">' + i + '</button>';
   h += '<button type="button" ' + (page === pages ? 'disabled' : '') + ' data-p="' + (page + 1) + '" aria-label="다음 페이지">›</button>';
   document.getElementById('pager').innerHTML = h;
+  saveState();
 }
 document.getElementById('pager').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && !b.disabled) { page = +b.dataset.p; render(); } });
-function doSearch() { kw = document.getElementById('kw').value.trim().toLowerCase(); page = 1; render(); }
+function doSearch() { kwRaw = document.getElementById('kw').value; kw = kwRaw.trim().toLowerCase(); page = 1; render(); }
 document.getElementById('kw-btn').addEventListener('click', doSearch);
 document.getElementById('kw').addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
 document.getElementById('write-btn').addEventListener('click', function (e) {

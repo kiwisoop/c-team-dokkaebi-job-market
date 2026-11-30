@@ -15,7 +15,7 @@
     });
   }
   /* 지역 권역 묶음 (홈 최신 채용공고 탭, 채용정보 지역 필터에서 사용) */
-  var AREAS = { '호남권': ['광주', '전남', '전북'], '수도권': ['서울', '경기', '인천'], '충청권': ['대전'], '영남권': ['부산', '대구'] };
+  var AREAS = { '호남권': ['광주', '전남', '전남광주', '전북'], '수도권': ['서울', '경기', '인천'], '충청권': ['대전', '세종', '충북', '충남'], '영남권': ['부산', '대구', '울산', '경북', '경남'], '강원·제주': ['강원', '제주'] };
   function inArea(j, area) { return (AREAS[area] || []).indexOf(j.region) > -1; }
   function ctypeTag(j) { return j.companyType ? '<span class="ctype">' + esc(j.companyType) + '</span>' : ''; }
   function byId(id) { return allJobs().filter(function (j) { return j.id === id; })[0]; }
@@ -47,38 +47,20 @@
     return '<article class="job' + (j.status !== '모집중' ? ' closed' : '') + '" data-id="' + j.id + '">' +
       '<div class="job-main">' +
       '<div class="job-top">' + statusTag(j) + '<span class="tag">' + esc(j.field) + '</span></div>' +
-      '<h3><a href="jobs.html?id=' + j.id + '" data-detail="' + j.id + '">' + esc(j.title) + '</a></h3>' +
+      '<h3><a href="job-view.html?id=' + j.id + '">' + esc(j.title) + '</a></h3>' +
       '<p class="company">' + esc(j.company) + ctypeTag(j) + '</p>' +
       '<ul class="job-cond"><li>' + esc(j.region) + '</li><li>' + esc(j.career) + '</li><li>' + esc(j.empType) + '</li></ul></div>' +
       '<div class="job-side">' +
       '<dl class="job-dates"><div><dt>모집기간</dt><dd>' + esc(j.start) + ' ~ ' + esc(j.end) + '</dd></div><div><dt>출처</dt><dd>' + esc(j.source) + '</dd></div></dl>' +
       '<div class="actions">' +
-      '<button type="button" class="btn small secondary" data-detail="' + j.id + '">상세보기</button>' +
+      '<a class="btn small secondary" href="job-view.html?id=' + j.id + '">상세보기</a>' +
       '<button type="button" class="btn small ' + (saved ? 'accent' : 'secondary') + '" data-save="' + j.id + '" aria-pressed="' + saved + '">' + (saved ? '★ 저장됨' : '☆ 저장') + '</button>' +
       (opt.compare ? '<label class="check-label"><input type="checkbox" data-cmp="' + j.id + '"> 비교</label>' : '') +
       '</div></div></article>';
   }
 
-  function detail(id) {
-    var j = byId(id); if (!j) { DK.toast('공고를 찾을 수 없습니다.', 'err'); return; }
-    var saved = savedIds().indexOf(id) > -1;
-    var apply = j.status === '모집중' ?
-      '<a class="btn" href="' + esc(DK.safeUrl(j.applyUrl)) + '" target="_blank" rel="noopener noreferrer" title="새 창 열림">지원하러 가기 ↗<span class="sr-only">(새 창)</span></a>' :
-      '<button class="btn" disabled>' + (j.status === '마감' ? '마감된 공고입니다' : '원문을 확인할 수 없습니다') + '</button>';
-    var m = DK.openModal('<div class="modal-head"><div><div class="company muted">' + esc(j.company) + ctypeTag(j) + '</div><h2 style="margin:0">' + esc(j.title) + '</h2></div><button class="x" data-close aria-label="닫기">×</button></div>' +
-      '<div class="modal-tags">' + statusTag(j) + '<span class="tag">' + esc(j.field) + '</span></div>' +
-      '<dl class="kv"><dt>기업 구분</dt><dd>' + esc(j.companyType || '확인 중') + '</dd><dt>직무(분야)</dt><dd>' + esc(j.field) + '</dd><dt>지역</dt><dd>' + esc(j.region) + '</dd><dt>경력</dt><dd>' + esc(j.career) + '</dd>' +
-      '<dt>고용 형태</dt><dd>' + esc(j.empType) + '</dd><dt>모집 기간</dt><dd>' + esc(j.start) + ' ~ ' + esc(j.end) + '</dd>' +
-      '<dt>출처</dt><dd>' + esc(j.source) + '</dd><dt>수집 일시</dt><dd>' + esc(j.collectedAt) + '</dd><dt>상태</dt><dd>' + esc(j.status) + '</dd>' +
-      '<dt>상세 내용</dt><dd>' + esc(j.summary) + '</dd></dl>' +
-      '<div class="btn-row" style="margin-top:18px">' + apply +
-      '<button class="btn secondary" id="md-save">' + (saved ? '★ 저장됨' : '☆ 관심 공고 저장') + '</button></div>');
-    m.querySelector('#md-save').addEventListener('click', function () {
-      var r = toggleSave(id); if (r === null) return;
-      this.textContent = r ? '★ 저장됨' : '☆ 관심 공고 저장';
-      document.dispatchEvent(new CustomEvent('jobs:changed'));
-    });
-  }
+  /* 공고 상세는 별도 화면(job-view.html)에서 보여 준다 */
+  function detail(id) { location.href = 'job-view.html?id=' + id; }
 
   /* 비교 화면 (최대 3개) */
   function compare(ids) {

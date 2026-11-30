@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>게시글 작성 - 목깨비의 취업시장</title>
-<link rel="stylesheet" href="css/style.css?v=20261106c">
-<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="stylesheet" href="css/style.css?v=20261130k">
+<link rel="icon" type="image/png" href="img/favicon.png?v=3">
 </head>
 <body>
 <header id="app-header"></header>
@@ -31,8 +31,9 @@
   </form>
 </main>
 <footer id="app-footer"></footer>
-<script src="js/data.js?v=20261106c"></script>
-<script src="js/app.js?v=20261106c"></script>
+<script src="js/data.js?v=20261130c"></script>
+<script src="js/work24-data.js?v=20261130c"></script>
+<script src="js/app.js?v=20261130k"></script>
 <script>
 DK.renderChrome('board');
 if (DK.Auth.require()) {
@@ -40,8 +41,8 @@ if (DK.Auth.require()) {
   var posts = DK.Posts.all();
   var editing = id ? posts.filter(function (x) { return x.id === id; })[0] : null;
   var t = document.getElementById('title'), c = document.getElementById('content');
-  if (id && !editing) { DK.toast('존재하지 않는 게시글입니다.', 'err'); setTimeout(function () { location.href = 'board.html'; }, 900); }
-  else if (editing && !(editing.writerId === u.id || u.role === 'ADMIN')) { DK.toast('작성자 본인 또는 관리자만 수정할 수 있습니다.', 'err'); setTimeout(function () { location.href = 'board.html'; }, 1000); }
+  if (id && !editing) { DK.toast('존재하지 않는 게시글입니다.', 'err'); setTimeout(function () { location.replace('board.html'); }, 900); }
+  else if (editing && !(editing.writerId === u.id || u.role === 'ADMIN')) { DK.toast('작성자 본인 또는 관리자만 수정할 수 있습니다.', 'err'); setTimeout(function () { location.replace('board.html'); }, 1000); }
   else {
     /* 구분: 수정 중인 글의 구분 > 목록에서 고른 구분(?cat=) 순으로 미리 선택 */
     var pre = editing ? editing.category : (POST_CATS.indexOf(DK.qs('cat')) > -1 ? DK.qs('cat') : '');
@@ -53,6 +54,8 @@ if (DK.Auth.require()) {
     var picked = function () { var c = document.querySelector('#cats input:checked'); return c ? c.value : ''; };
     Array.prototype.forEach.call(catInputs, function (r) { r.addEventListener('change', function () { DK.setErr(catInputs[0], ''); }); });
     if (editing) { document.getElementById('head').textContent = '글 수정'; document.getElementById('crumb').textContent = '글 수정'; document.title = '글 수정 - 목깨비의 취업시장'; t.value = editing.title; c.value = editing.content; document.getElementById('cancel').href = 'board-view.html?id=' + id; }
+    /* 취소: 들어온 화면(목록 또는 글 보기)으로 뒤로 가기처럼 돌아간다 */
+    DK.backToList(document.getElementById('cancel'), editing ? 'board-view.html' : 'board.html');
     var upd = function () { document.getElementById('cnt').textContent = c.value.length; };
     c.addEventListener('input', function () { upd(); if (c.value.trim()) DK.setErr(c, ''); }); t.addEventListener('input', function () { if (t.value.trim()) DK.setErr(t, ''); }); upd();
     document.getElementById('form').addEventListener('submit', function (e) {
@@ -65,11 +68,12 @@ if (DK.Auth.require()) {
       if (editing) {
         editing.category = picked(); editing.title = t.value.trim(); editing.content = c.value;
         DK.Store.set(DK.K.posts, posts); DK.toast('게시글이 수정되었습니다.', 'ok');
-        setTimeout(function () { location.href = 'board-view.html?id=' + id; }, 700);
+        /* 글쓰기 화면은 기록에서 지워, 뒤로 가기로 작성 화면에 다시 들어가지 않게 한다 */
+        setTimeout(function () { location.replace('board-view.html?id=' + id); }, 700);
       } else {
         var np = { id: DK.nextId(posts), category: picked(), title: t.value.trim(), content: c.value, writer: u.name, writerId: u.id, date: DK.today() };
         posts.push(np); DK.Store.set(DK.K.posts, posts); DK.toast('게시글이 등록되었습니다.', 'ok');
-        setTimeout(function () { location.href = 'board-view.html?id=' + np.id; }, 700);
+        setTimeout(function () { location.replace('board-view.html?id=' + np.id); }, 700);
       }
     });
   }

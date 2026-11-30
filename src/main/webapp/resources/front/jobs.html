@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>채용정보 - 목깨비의 취업시장</title>
-<link rel="stylesheet" href="css/style.css?v=20261106c">
-<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="stylesheet" href="css/style.css?v=20261130k">
+<link rel="icon" type="image/png" href="img/favicon.png?v=3">
 </head>
 <body>
 <header id="app-header"></header>
@@ -23,7 +23,9 @@
       <input type="search" id="q" placeholder="직무, 회사명, 키워드">
       <button class="btn accent" id="search-btn" type="button">검색</button>
     </div>
-    <div class="filters">
+    <!-- 모바일에서는 검색 조건을 접어 두고, 버튼으로 펼친다 -->
+    <button type="button" class="btn secondary filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filters">상세 조건<span class="filter-n" id="filter-n"></span></button>
+    <div class="filters" id="filters">
       <div><label for="f-ctype">기업 구분</label><select id="f-ctype"></select></div>
       <div><label for="f-field">분야</label><select id="f-field"></select></div>
       <div><label for="f-region">지역</label><select id="f-region"></select></div>
@@ -52,9 +54,10 @@
 </div>
 <footer id="app-footer"></footer>
 
-<script src="js/data.js?v=20261106c"></script>
-<script src="js/app.js?v=20261106c"></script>
-<script src="js/jobs.js?v=20261106c"></script>
+<script src="js/data.js?v=20261130c"></script>
+<script src="js/work24-data.js?v=20261130c"></script>
+<script src="js/app.js?v=20261130k"></script>
+<script src="js/jobs.js?v=20261130c"></script>
 <script>
 DK.renderChrome('jobs');
 var $ = function (i) { return document.getElementById(i); };
@@ -90,6 +93,32 @@ function render() {
   if (pages > 1) { for (var i = 1; i <= pages; i++) h += '<button type="button" class="' + (i === page ? 'on' : '') + '" data-p="' + i + '"' + (i === page ? ' aria-current="page"' : '') + ' aria-label="' + i + '페이지">' + i + '</button>'; }
   $('pager').innerHTML = h;
   updateBar();
+  saveState();
+}
+
+/* 검색 조건·정렬·페이지를 주소에 남겨, 공고 상세를 보고 뒤로 오거나 새로고침·공유해도 그대로 보이게 한다 */
+var STATE = { q: 'q', type: 'f-ctype', field: 'f-field', region: 'f-region', career: 'f-career', emp: 'f-emp', status: 'f-status', sort: 'sort' };
+var DEFAULTS = { status: '모집중', sort: 'new' };
+function saveState() {
+  var p = new URLSearchParams();
+  Object.keys(STATE).forEach(function (k) {
+    var v = k === 'q' ? $('q').value.trim() : $(STATE[k]).value;
+    if (k in DEFAULTS ? v !== DEFAULTS[k] : v) p.set(k, v);
+  });
+  if ($('only-saved').checked) p.set('saved', '1');
+  if (page > 1) p.set('page', page);
+  /* 접힌 상세 조건 버튼에 적용 중인 조건 수를 보여 준다 */
+  var n = ['type', 'field', 'region', 'career', 'emp', 'status'].filter(function (k) { return p.has(k); }).length;
+  $('filter-n').textContent = n ? n + '개 적용' : '';
+  var s = p.toString();
+  try { history.replaceState(history.state, '', s ? '?' + s : location.pathname); } catch (e) {}
+}
+function loadState() {
+  function pick(id, v) { if (v !== null && [].some.call($(id).options, function (o) { return o.value === v; })) $(id).value = v; }
+  if (DK.qs('q')) $('q').value = DK.qs('q');
+  Object.keys(STATE).forEach(function (k) { if (k !== 'q') pick(STATE[k], DK.qs(k)); });
+  $('only-saved').checked = DK.qs('saved') === '1';
+  page = Math.max(1, parseInt(DK.qs('page'), 10) || 1);
 }
 function updateBar() { $('cmp-bar').classList.toggle('hidden', cmp.length === 0); $('cmp-n').textContent = cmp.length; }
 
@@ -104,19 +133,20 @@ $('list').addEventListener('change', function (e) {
 });
 $('cmp-go').addEventListener('click', function () { if (cmp.length < 2) { DK.toast('비교할 공고를 2개 이상 선택해 주세요.', 'err'); return; } Jobs.compare(cmp); });
 $('cmp-clear').addEventListener('click', function () { cmp = []; render(); });
-$('pager').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { page = +b.dataset.p; render(); window.scrollTo(0, 0); } });
+$('filter-toggle').addEventListener('click', function () {
+  var open = document.querySelector('.search-box').classList.toggle('filters-open');
+  this.setAttribute('aria-expanded', open);
+});
+$('pager').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { page = +b.dataset.p; render(); document.querySelector('.result-info').scrollIntoView({ block: 'start' }); } });
 $('search-btn').addEventListener('click', function () { page = 1; render(); });
 $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { page = 1; render(); } });
 ['f-ctype', 'f-field', 'f-region', 'f-career', 'f-emp', 'f-status', 'only-saved', 'sort'].forEach(function (id) { $(id).addEventListener('change', function () { page = 1; render(); }); });
 $('reset').addEventListener('click', function () { $('q').value = ''; ['f-ctype', 'f-field', 'f-region', 'f-career', 'f-emp'].forEach(function (i) { $(i).value = ''; }); $('f-status').value = '모집중'; $('only-saved').checked = false; page = 1; render(); });
 
-/* URL 파라미터: ?q=검색어  ?type=기업 구분  ?region=지역(area:권역)  ?field=분야  ?id=공고번호(상세 바로 열기) */
-if (DK.qs('region') && [].some.call($('f-region').options, function (o) { return o.value === DK.qs('region'); })) $('f-region').value = DK.qs('region');
-if (DK.qs('q')) $('q').value = DK.qs('q');
-if (COMPANY_TYPES.indexOf(DK.qs('type')) > -1) $('f-ctype').value = DK.qs('type');
-if (DK.qs('field')) { $('f-field').value = DK.qs('field'); $('f-status').value = ''; }
-render();
-if (DK.qs('id')) Jobs.detail(+DK.qs('id'));
+/* 주소 파라미터: ?q=검색어 &type=기업 구분 &field=분야 &region=지역(area:권역) &career &emp &status &sort &saved=1 &page
+ * ?id=공고번호 는 예전 주소 호환용으로 공고 상세 화면으로 넘긴다 */
+if (DK.qs('id')) location.replace('job-view.html?id=' + (+DK.qs('id')));
+else { loadState(); render(); }
 </script>
 </body>
 </html>

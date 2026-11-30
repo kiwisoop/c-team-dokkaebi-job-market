@@ -154,11 +154,12 @@ main:focus { outline: none; }
 .more:hover { color: var(--primary); }
 
 /* ---------- 첫 화면 ---------- */
-.home-top { background: var(--surface); border-bottom: 1px solid var(--line); padding: 44px 0 48px; }
+.home-top { background: var(--surface); border-bottom: 1px solid var(--line); padding: 68px 0 56px; }
 .home-top-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: stretch; }
 .search-panel { align-self: center; }
-.search-panel h1 { font-size: 2.25rem; letter-spacing: -.035em; margin: 0 0 10px; }
-.search-panel .lead { color: var(--text-2); margin: 0 0 24px; font-size: 1.0625rem; }
+.search-panel h1 { font-size: 2.5rem; line-height: 1.25; letter-spacing: -.04em; margin: 0 0 14px; }
+.search-panel h1 .ln { display: block; }
+.search-panel .lead { color: var(--text-2); margin: 0 0 26px; font-size: 1.0625rem; }
 .search-bar { display: flex; gap: 8px; }
 .search-bar input { flex: 1; }
 .search-bar.big { gap: 0; border: 3px solid var(--navy); background: #fff; }
@@ -167,10 +168,10 @@ main:focus { outline: none; }
 .search-bar.big input { font-size: 1.125rem; padding: 0 16px; }
 .search-bar.big .btn { border-radius: 0; background: var(--navy); border-color: var(--navy); min-width: 104px; font-size: 1.125rem; min-height: 58px; }
 .search-bar.big .btn:hover { background: var(--navy-2); }
-.search-shortcuts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 16px; font-size: .9375rem; }
-.search-shortcuts strong { color: var(--text-2); }
-.search-shortcuts a { color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-input); }
-.search-shortcuts a:hover { color: var(--primary); text-decoration-color: currentColor; }
+.search-shortcuts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 14px 10px 16px; font-size: .9375rem; }
+.search-shortcuts strong { margin-right: 6px; color: var(--text-2); }
+.search-shortcuts a { padding: 3px 12px; border: 1px solid rgba(11, 42, 74, .12); border-radius: 999px; background: rgba(255, 255, 255, .75); color: var(--text-2); transition: border-color .15s, color .15s, background-color .15s; }
+.search-shortcuts a:hover { border-color: var(--primary); background: #fff; color: var(--primary); text-decoration: none; }
 
 .stat-box { background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--primary); padding: 20px 22px; display: flex; flex-direction: column; }
 .stat-box .stat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -533,3 +534,165 @@ html.modal-open { overflow: hidden; }
   .page { padding: 0; }
   a { color: inherit; text-decoration: none; }
 }
+
+/* ---------- 공고 상세 (job-view.html) ---------- */
+.jv-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.jv-company { margin: 0 0 4px; color: var(--text-2); font-weight: 700; }
+.jv-title { margin: 0 0 20px; font-size: 1.5rem; line-height: 1.4; }
+.jv-actions { margin-top: 20px; }
+.jv-text { white-space: pre-line; word-break: break-word; line-height: 1.8; }
+.jv-recr + .jv-recr { margin-top: 28px; padding-top: 24px; border-top: 1px dashed var(--line); }
+.jv-recr h3 { margin: 0 0 12px; font-size: 1.0625rem; }
+.jv-recr h4 { margin: 18px 0 6px; color: var(--navy); font-size: .9375rem; }
+.jv-recr h3 + h4, .jv-recr > h4:first-child { margin-top: 0; }
+.jv-recr .kv { margin-bottom: 4px; }
+.jv-steps { list-style: none; counter-reset: step; display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 0; padding: 0; }
+.jv-steps li { counter-increment: step; position: relative; display: flex; align-items: flex-start; gap: 8px; max-width: 100%; }
+.jv-steps li::before { content: counter(step); flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-size: .8125rem; font-weight: 700; }
+.jv-steps li:not(:last-child)::after { content: '\2192'; position: absolute; right: -26px; top: 1px; color: var(--muted); }
+.jv-steps b { line-height: 24px; }
+.jv-steps .s-sub { display: block; max-width: 420px; color: var(--muted); font-size: .875rem; white-space: pre-line; }
+.jv-note { margin: 20px 0 0; color: var(--muted); font-size: .875rem; }
+@media (max-width: 640px) {
+  .jv-title { font-size: 1.25rem; }
+  .jv-steps { flex-direction: column; gap: 10px; }
+  .jv-steps li:not(:last-child)::after { display: none; }
+}
+@media print { .jv-actions { display: none; } }
+
+/* ---------- 첫 화면 움직임 · 마감 임박 · 세부 다듬기 ---------- */
+/* 버튼: 누를 때 살짝 눌리는 반응 */
+.btn { transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .1s; }
+.btn:active:not([disabled]) { transform: translateY(1px); }
+
+/* 통합검색: 입력 중일 때 검색창 전체에 초점 표시 */
+.search-bar.big { transition: border-color .2s, box-shadow .2s; }
+.search-bar.big:focus-within { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(29, 91, 216, .16); }
+.search-bar.big input:focus, .search-bar.big select:focus { outline: none; }
+.search-bar.big select:focus-visible { background: var(--primary-soft); }
+
+/* 채용정보 현황 + 목깨비 */
+.stat-wrap { position: relative; z-index: 0; display: flex; flex-direction: column; }
+.stat-wrap .stat-box { position: relative; z-index: 1; flex: 1; }
+.stat-mascot { position: absolute; z-index: 0; right: 20px; top: -60px; width: auto; height: 86px; transform-origin: 50% 100%; transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+.stat-wrap:hover .stat-mascot { transform: translateY(-6px) rotate(-4deg); }
+.stat-box .main-stat { padding: 4px 0 12px; }
+.stat-box .main-stat dd b { font-size: 2.25rem; letter-spacing: -.02em; }
+
+/* 마감 임박 공고: 눈에 튀지 않는 반투명 유리판 (색 번짐·그라데이션 없음) */
+.dl-wrap { position: relative; margin-top: 12px; }
+/* 자주 찾는 분야 · 마감 임박이 함께 쓰는 유리 상자 */
+.glass-panel {
+  border-radius: 14px; background: rgba(255, 255, 255, .6); border: 1px solid rgba(255, 255, 255, .9);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 1px 3px rgba(11, 42, 74, .06), inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 1px rgba(11, 42, 74, .07);
+}
+.deadline {
+  position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 14px;
+  padding: 8px 8px 10px 16px;
+}
+.dl-label { display: inline-flex; align-items: center; gap: 7px; color: var(--danger); font-weight: 800; font-size: .9375rem; white-space: nowrap; }
+.dl-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 3px rgba(192, 38, 45, .16); }
+.dl-window { position: relative; height: 36px; overflow: hidden; }
+.dl-track { list-style: none; margin: 0; padding: 0; }
+.dl-track li {
+  position: absolute; inset: 0; display: flex; align-items: center; opacity: 0; visibility: hidden; transform: translateY(100%);
+  transition: transform .45s cubic-bezier(.3, .7, .2, 1), opacity .45s ease, visibility 0s linear .45s;
+}
+.dl-track li.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.dl-track li.off { transform: translateY(-100%); }
+.dl-track li.off.to-bottom { transform: translateY(100%); }
+.dl-track li.pre-top, .dl-track li.pre-bottom { transition: none; }
+.dl-track li.pre-top { transform: translateY(-100%); }
+.dl-track a { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; color: var(--text); }
+.dl-track a:hover { text-decoration: none; }
+.dl-track a:hover .dl-title { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.dl-track a:focus-visible { outline-offset: -3px; }
+.dl-co { flex: none; color: var(--text-2); font-size: .9375rem; }
+.dl-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+
+/* 조작부: 이전 · 순서 · 다음 · 재생/멈춤 을 유리 알약 하나에 묶는다 */
+.dl-ctrl {
+  display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px;
+  background: rgba(255, 255, 255, .6); border: 1px solid rgba(255, 255, 255, .95); box-shadow: inset 0 0 0 1px rgba(11, 42, 74, .08);
+}
+.dl-ctrl button {
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--text-2); font: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer;
+  transition: background-color .15s, color .15s, transform .1s;
+}
+.dl-ctrl button:hover { background: rgba(11, 42, 74, .07); color: var(--text); }
+.dl-ctrl button:active { transform: scale(.94); }
+.dl-ctrl .dl-play { margin-left: 2px; background: var(--navy); color: #fff; }
+.dl-ctrl .dl-play:hover { background: var(--navy-2); color: #fff; }
+.dl-count { min-width: 46px; padding: 0 4px; text-align: center; color: var(--text-2); font-size: .8125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dl-play .ico { display: block; width: 0; height: 0; margin-left: 3px; border-left: 10px solid currentColor; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+.deadline.is-playing .dl-play .ico { width: 10px; height: 12px; margin-left: 0; border: 0; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+
+/* 재생 중: 막대가 다 차면 다음 공고로 넘어간다 (제목 위에 있을 땐 잠시 멈춤) */
+.dl-progress { position: absolute; left: 16px; right: 16px; bottom: 4px; height: 2px; border-radius: 2px; overflow: hidden; background: rgba(11, 42, 74, .08); opacity: 0; transition: opacity .2s; }
+.deadline.is-playing .dl-progress { opacity: 1; }
+.dl-progress span { display: block; height: 100%; background: var(--primary); transform: scaleX(0); transform-origin: 0 50%; }
+.dl-progress span.run { animation: dl-fill 4.5s linear forwards; }
+.deadline.hold .dl-progress span { animation-play-state: paused; }
+@keyframes dl-fill { to { transform: scaleX(1); } }
+
+/* 탭: 선택 표시가 고른 탭으로 미끄러진다 */
+.seg-tabs.has-thumb { position: relative; background: #fff; }
+.seg-tabs.has-thumb button { position: relative; z-index: 1; background: transparent; transition: color .2s, background-color .15s; }
+.seg-tabs.has-thumb button[aria-selected="true"] { z-index: 2; background: transparent; border-color: var(--navy); color: #fff; }
+.seg-tabs.has-thumb button:not([aria-selected="true"]):hover { background: var(--surface); }
+.seg-tabs .seg-thumb { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--navy); pointer-events: none; transition: left .3s cubic-bezier(.3, .7, .2, 1), width .3s cubic-bezier(.3, .7, .2, 1); }
+.seg-tabs.no-anim .seg-thumb { transition: none; }
+
+/* 목록·분야 */
+.post-list .row { padding-left: 10px; padding-right: 10px; transition: background-color .15s; }
+.post-list .row:hover { background: var(--surface); }
+.field-grid a { transition: background-color .15s; }
+.field-grid li.zero .fname, .field-grid li.zero .fcount, .field-grid li.zero .fcount b { color: var(--muted); }
+
+/* 첫 화면이 뜰 때 한 번: 제목 → 검색 → 현황 → 목깨비 순서로 나타난다 */
+@media (prefers-reduced-motion: no-preference) {
+  .home-top .ln, .home-top .enter { animation: home-rise .7s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(var(--d, 0) * 90ms); }
+  .stat-mascot { animation: home-peek .6s cubic-bezier(.34, 1.56, .64, 1) .8s backwards; }
+  .post-list.swap > li { animation: list-in .32s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+}
+@keyframes home-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes home-peek { from { opacity: 0; transform: translateY(40px); } }
+@keyframes list-in { from { opacity: 0; transform: translateY(6px); } }
+/* 움직임 줄이기 설정: 위치 이동 없이 서서히 나타나기만 한다 */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .seg-tabs .seg-thumb, .stat-mascot, .search-bar.big { transition: none; }
+  .btn:active:not([disabled]), .stat-wrap:hover .stat-mascot { transform: none; }
+  .home-top .ln, .home-top .enter { animation: home-fade .5s ease backwards; animation-delay: calc(var(--d, 0) * 60ms); }
+  .stat-mascot { animation: home-fade .5s ease .45s backwards; }
+  .post-list.swap > li { animation: home-fade .25s ease backwards; }
+  .dl-track li, .dl-track li.off, .dl-track li.off.to-bottom, .dl-track li.pre-top { transform: none; }
+  .dl-track li { transition: opacity .3s ease, visibility 0s linear .3s; }
+  .dl-track li.on { transition-delay: 0s; }
+}
+@keyframes home-fade { from { opacity: 0; } }
+
+@media (max-width: 900px) {
+  .stat-wrap { margin-top: 56px; }
+}
+@media (max-width: 720px) {
+  .home-top { padding-top: 32px; }
+  .deadline { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label ctrl" "win win"; padding: 8px 8px 12px 14px; }
+  .dl-label { grid-area: label; }
+  .dl-ctrl { grid-area: ctrl; }
+  .dl-window { grid-area: win; }
+  .stat-box .main-stat dd b { font-size: 1.875rem; }
+}
+@media print { .dl-wrap, .stat-mascot { display: none; } }
+/* 채용정보: 모바일에서 상세 조건 접기 */
+.filter-toggle { display: none; }
+@media (max-width: 720px) {
+  .filter-toggle { display: flex; justify-content: space-between; width: 100%; margin-top: 10px; }
+  .filter-toggle::after { content: ""; width: 8px; height: 8px; margin-left: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+  .search-box.filters-open .filter-toggle::after { transform: translateY(2px) rotate(-135deg); }
+  .filter-n { margin-left: auto; color: var(--primary); font-weight: 700; font-size: .875rem; }
+  .search-box:not(.filters-open) .filters { display: none; }
+  .search-box.filters-open .filters { margin-top: 12px; }
+}
+

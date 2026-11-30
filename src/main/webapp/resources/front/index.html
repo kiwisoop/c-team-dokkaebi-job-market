@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>목깨비의 취업시장</title>
-<link rel="stylesheet" href="css/style.css?v=20261106c">
-<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="stylesheet" href="css/style.css?v=20261130k">
+<link rel="icon" type="image/png" href="img/favicon.png?v=3">
 </head>
 <body>
 <header id="app-header"></header>
@@ -13,35 +13,53 @@
 <section class="home-top" aria-labelledby="home-title">
   <div class="container home-top-grid">
     <div class="search-panel">
-      <h1 id="home-title">흩어진 채용정보를 한곳에서 찾아보세요</h1>
-      <p class="lead">사람인, 잡코리아, 원티드, 고용24, 기업 홈페이지의 공고를 모아 보여 드립니다.</p>
-      <form class="search-bar big" action="/job/list" method="get" role="search">
+      <h1 id="home-title"><span class="ln" style="--d:0">흩어진 채용정보를</span> <span class="ln" style="--d:1">한곳에서 찾아보세요</span></h1>
+      <p class="lead enter" style="--d:2">여러 채용 사이트의 공고를 모아 지역·분야·마감일별로 정리해 드립니다.</p>
+      <form class="search-bar big enter" style="--d:3" action="jobs.html" method="get" role="search">
         <label class="sr-only" for="home-field">분야 선택</label>
         <select id="home-field" name="field"></select>
         <label class="sr-only" for="home-q">검색어</label>
         <input type="search" id="home-q" name="q" placeholder="직무, 회사명, 키워드를 입력하세요">
         <button class="btn" type="submit">검색</button>
       </form>
-      <div class="search-shortcuts" id="shortcuts"></div>
+      <div class="search-shortcuts glass-panel enter" style="--d:4" id="shortcuts"></div>
+
+      <!-- 마감 임박 공고: 재생 버튼을 누르면 진행 막대가 찰 때마다 다음 공고로 넘어간다 -->
+      <div class="dl-wrap enter hidden" style="--d:5" id="deadline-wrap">
+        <div class="deadline glass-panel" id="deadline" role="region" aria-label="마감 임박 공고">
+          <span class="dl-label"><span class="dl-dot" aria-hidden="true"></span>마감 임박</span>
+          <div class="dl-window"><ul class="dl-track" id="dl-track"></ul></div>
+          <div class="dl-ctrl">
+            <button type="button" id="dl-prev" aria-label="이전 공고"><span aria-hidden="true">‹</span></button>
+            <span class="dl-count" id="dl-count"></span>
+            <button type="button" id="dl-next" aria-label="다음 공고"><span aria-hidden="true">›</span></button>
+            <button type="button" class="dl-play" id="dl-play" aria-label="자동 넘김 재생"><span class="ico" aria-hidden="true"></span></button>
+          </div>
+          <span class="dl-progress" aria-hidden="true"><span id="dl-bar"></span></span>
+        </div>
+      </div>
     </div>
 
-    <aside class="stat-box" aria-labelledby="stat-title">
-      <div class="stat-head"><h2 id="stat-title">채용정보 현황</h2><span class="base" id="st-base"></span></div>
-      <dl>
-        <div><dt>모집 중인 공고</dt><dd><b id="st-open">0</b>건</dd></div>
-        <div><dt>7일 안에 마감</dt><dd><b id="st-soon">0</b>건</dd></div>
-        <div><dt>신입 지원 가능</dt><dd><b id="st-new">0</b>건</dd></div>
-        <div><dt>최근 수집</dt><dd id="st-last">-</dd></div>
-      </dl>
-      <a class="btn secondary" href="/job/list">채용정보 전체 보기</a>
-    </aside>
+    <div class="stat-wrap enter" style="--d:2">
+      <img class="stat-mascot" src="img/logo-mascot.png?v=2" alt="" width="155" height="200">
+      <aside class="stat-box" aria-labelledby="stat-title">
+        <div class="stat-head"><h2 id="stat-title">채용정보 현황</h2><span class="base" id="st-base"></span></div>
+        <dl>
+          <div class="main-stat"><dt>모집 중인 공고</dt><dd><b id="st-open" data-count>0</b>건</dd></div>
+          <div><dt>7일 안에 마감</dt><dd><b id="st-soon" data-count>0</b>건</dd></div>
+          <div><dt>신입 지원 가능</dt><dd><b id="st-new" data-count>0</b>건</dd></div>
+          <div><dt>최근 수집</dt><dd id="st-last">-</dd></div>
+        </dl>
+        <a class="btn secondary" href="jobs.html">채용정보 전체 보기</a>
+      </aside>
+    </div>
   </div>
 </section>
 
 <main class="container page home" id="main">
   <div class="home-cols">
     <section class="sec" aria-labelledby="h-jobs">
-      <div class="sec-head"><h2 id="h-jobs">최신 채용공고</h2><a class="more" id="jobs-more" href="/job/list">더보기<span class="sr-only"> 최신 채용공고</span></a></div>
+      <div class="sec-head"><h2 id="h-jobs">최신 채용공고</h2><a class="more" id="jobs-more" href="jobs.html">더보기<span class="sr-only"> 최신 채용공고</span></a></div>
       <div class="seg-tabs" aria-label="지역" id="area-tabs"></div>
       <ul class="post-list" id="job-list" role="tabpanel"></ul>
     </section>
@@ -77,9 +95,10 @@
 </main>
 <footer id="app-footer"></footer>
 
-<script src="js/data.js?v=20261106c"></script>
-<script src="js/app.js?v=20261106c"></script>
-<script src="js/jobs.js?v=20261106c"></script>
+<script src="js/data.js?v=20261130c"></script>
+<script src="js/work24-data.js?v=20261130c"></script>
+<script src="js/app.js?v=20261130k"></script>
+<script src="js/jobs.js?v=20261130c"></script>
 <script>
 DK.renderChrome('home');
 var esc = DK.esc;
@@ -91,22 +110,100 @@ document.getElementById('home-field').innerHTML = '<option value="">전체 분�
   return '<option>' + esc(f) + '</option>';
 }).join('');
 document.getElementById('shortcuts').innerHTML = '<strong>자주 찾는 분야</strong>' + ['IT·개발', '공공·공기업', '경영·사무', '생산·제조'].map(function (f) {
-  return '<a href="/job/list?jobType=' + encodeURIComponent(f) + '">' + esc(f) + '</a>';
+  return '<a href="jobs.html?field=' + encodeURIComponent(f) + '">' + esc(f) + '</a>';
 }).join('');
 
-/* 채용정보 현황 */
+var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* 채용정보 현황: 첫 화면이 뜰 때 숫자가 0부터 올라간다(움직임 줄이기 설정이면 바로 표시) */
 function daysLeft(j) { return Math.ceil((new Date(j.end) - new Date(DK.today())) / 86400000); }
 document.getElementById('st-base').textContent = DK.today() + ' 기준';
-document.getElementById('st-open').textContent = open.length;
-document.getElementById('st-soon').textContent = open.filter(function (j) { var d = daysLeft(j); return d >= 0 && d <= 7; }).length;
-document.getElementById('st-new').textContent = open.filter(function (j) { return j.career === '신입' || j.career === '경력 무관'; }).length;
+var stats = {
+  'st-open': open.length,
+  'st-soon': open.filter(function (j) { var d = daysLeft(j); return d >= 0 && d <= 7; }).length,
+  'st-new': open.filter(function (j) { return j.career === '신입' || j.career === '신입·경력' || j.career === '경력 무관'; }).length
+};
+Object.keys(stats).forEach(function (id, i) {
+  var el = document.getElementById(id), to = stats[id];
+  if (calm || !to) { el.textContent = to; return; }
+  var t0 = null, delay = 350 + i * 120, dur = 900;
+  function tick(t) {
+    if (t0 === null) t0 = t + delay;
+    var p = Math.min(Math.max((t - t0) / dur, 0), 1);
+    el.textContent = Math.round(to * (1 - Math.pow(1 - p, 4)));
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+});
 var last = all.reduce(function (m, j) { return j.collectedAt > m ? j.collectedAt : m; }, '');
 document.getElementById('st-last').textContent = last || '-';
+
+/* 마감 임박 공고 (3일 이내, 최대 10건)
+ * 재생 중이면 아래 진행 막대가 다 차는 순간 다음 공고로 넘어간다.
+ * 공고 제목에 마우스를 올리거나 키보드로 들어가면 막대가 잠시 멈췄다가 벗어나면 이어서 찬다. */
+(function () {
+  var items = open.map(function (j) { return { j: j, d: daysLeft(j) }; })
+    .filter(function (x) { return x.d >= 0 && x.d <= 3; })
+    .sort(function (a, b) { return a.d - b.d || (a.j.collectedAt < b.j.collectedAt ? 1 : -1); }).slice(0, 10);
+  if (!items.length) return;
+  var box = document.getElementById('deadline'), win = box.querySelector('.dl-window'), track = document.getElementById('dl-track'),
+      count = document.getElementById('dl-count'), playBtn = document.getElementById('dl-play'), bar = document.getElementById('dl-bar');
+  document.getElementById('deadline-wrap').classList.remove('hidden');
+  track.innerHTML = items.map(function (x) {
+    return '<li><a href="job-view.html?id=' + x.j.id + '" tabindex="-1"><span class="tag dday">' + (x.d === 0 ? '오늘 마감' : 'D-' + x.d) + '</span>' +
+      '<span class="dl-co">' + esc(x.j.company) + '</span><span class="dl-title">' + esc(x.j.title) + '</span></a></li>';
+  }).join('');
+  var lis = track.children, cur = 0, playing = false;
+
+  /* 다음 공고는 아래에서, 이전 공고는 위에서 들어온다 */
+  function show(i, dir) {
+    var prev = lis[cur], next;
+    cur = (i + lis.length) % lis.length; next = lis[cur];
+    if (next !== prev) {
+      next.className = dir < 0 ? 'pre-top' : 'pre-bottom'; void next.offsetWidth;
+      prev.className = dir < 0 ? 'off to-bottom' : 'off';
+    }
+    next.className = 'on';
+    Array.prototype.forEach.call(lis, function (li) {
+      if (li !== next && li !== prev) li.className = '';
+      li.firstChild.tabIndex = li === next ? 0 : -1;
+    });
+    count.textContent = (cur + 1) + ' / ' + lis.length;
+    restartBar();
+  }
+  function restartBar() {
+    bar.classList.remove('run');
+    if (playing) { void bar.offsetWidth; bar.classList.add('run'); }
+  }
+  function setPlaying(on) {
+    playing = on && lis.length > 1;
+    box.classList.toggle('is-playing', playing);
+    playBtn.setAttribute('aria-label', playing ? '자동 넘김 멈춤' : '자동 넘김 재생');
+    restartBar();
+  }
+  bar.addEventListener('animationend', function () { if (playing) show(cur + 1, 1); });
+  document.getElementById('dl-prev').addEventListener('click', function () { show(cur - 1, -1); });
+  document.getElementById('dl-next').addEventListener('click', function () { show(cur + 1, 1); });
+  /* 재생을 누르면 바로 다음 공고로 넘어가 재생이 시작된 것을 보여 준다 */
+  playBtn.addEventListener('click', function () {
+    var start = !playing;
+    setPlaying(start);
+    if (start) show(cur + 1, 1);
+  });
+  function hold(on) { box.classList.toggle('hold', on); }
+  win.addEventListener('mouseenter', function () { hold(true); });
+  win.addEventListener('mouseleave', function () { hold(false); });
+  track.addEventListener('focusin', function () { hold(true); });
+  track.addEventListener('focusout', function () { hold(false); });
+
+  show(0, 1);
+  setPlaying(true); /* 들어오자마자 자동으로 넘어간다 (멈춤 버튼으로 끌 수 있고, 움직임 줄이기 설정이면 미끄러지는 대신 서서히 바뀐다) */
+})();
 
 /* 분야별 채용정보 (모집 중 건수) */
 document.getElementById('field-chips').innerHTML = FIELDS.map(function (f) {
   var c = open.filter(function (j) { return j.field === f; }).length;
-  return '<li><a href="/job/list?jobType=' + encodeURIComponent(f) + '"><span class="fname">' + esc(f) + '</span><span class="fcount">모집 중 <b>' + c + '</b>건</span></a></li>';
+  return '<li' + (c ? '' : ' class="zero"') + '><a href="jobs.html?field=' + encodeURIComponent(f) + '"><span class="fname">' + esc(f) + '</span><span class="fcount">모집 중 <b>' + c + '</b>건</span></a></li>';
 }).join('');
 
 /* 최신 채용공고 + 지역(권역) 탭 */
@@ -114,18 +211,23 @@ var area = '';
 var jobList = document.getElementById('job-list');
 DK.segTabs(document.getElementById('area-tabs'), jobList, [{ value: '', label: '전체', count: open.length }].concat(Object.keys(Jobs.AREAS).map(function (a) {
   return { value: a, label: a, title: Jobs.AREAS[a].join(', '), count: open.filter(function (j) { return Jobs.inArea(j, a); }).length };
-})), '', function (v) { area = v; renderJobs(); });
-function renderJobs() {
+})), '', function (v) { area = v; renderJobs(true); });
+function renderJobs(swap) {
   var list = open.filter(function (j) { return !area || Jobs.inArea(j, area); })
     .sort(function (a, b) { return a.collectedAt < b.collectedAt ? 1 : -1; }).slice(0, 5);
   jobList.innerHTML = list.length ? list.map(function (j) {
-    return '<li><a class="row" href="/job/get?jobId=' + j.id + '" data-detail="' + j.id + '">' +
+    return '<li><a class="row" href="job-view.html?id=' + j.id + '">' +
       '<span class="pl-tags">' + Jobs.statusTag(j) + '</span>' +
       '<span class="pl-title">' + esc(j.title) + '</span>' +
       '<span class="pl-date">' + esc(j.end) + ' 마감</span>' +
       '<span class="pl-sub">' + esc(j.company) + Jobs.ctypeTag(j) + '<span class="sep">' + esc(j.region) + '</span><span class="sep">' + esc(j.empType) + '</span></span></a></li>';
   }).join('') : '<li class="empty">' + (area ? esc(area) + '(' + esc(Jobs.AREAS[area].join(', ')) + ')에 모집 중인 공고가 없습니다.' : '모집 중인 공고가 없습니다.') + '</li>';
-  document.getElementById('jobs-more').href = '/job/list' + (area ? '?region=' + encodeURIComponent('area:' + area) : '');
+  document.getElementById('jobs-more').href = 'jobs.html' + (area ? '?region=' + encodeURIComponent('area:' + area) : '');
+  /* 탭을 바꿨을 때만 새 목록이 차례로 들어오게 한다 */
+  if (swap) {
+    Array.prototype.forEach.call(jobList.children, function (li, i) { li.style.setProperty('--i', i); });
+    jobList.classList.remove('swap'); void jobList.offsetWidth; jobList.classList.add('swap');
+  }
 }
 Jobs.bind(jobList, renderJobs);
 renderJobs();

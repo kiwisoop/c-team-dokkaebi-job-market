@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공고 상세 - 목깨비의 취업시장</title>
+<link rel="stylesheet" href="css/style.css?v=20261130k">
+<link rel="icon" type="image/png" href="img/favicon.png?v=3">
+</head>
+<body>
+<header id="app-header"></header>
+<div class="page-head">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="현재 위치"><ol><li><a href="index.html">홈</a></li><li><a href="jobs.html">채용정보</a></li><li aria-current="page">공고 상세</li></ol></nav>
+    <h1>채용정보</h1>
+  </div>
+</div>
+<main class="container page" id="main">
+  <div id="view"></div>
+</main>
+<footer id="app-footer"></footer>
+<script src="js/data.js?v=20261130c"></script>
+<script src="js/work24-data.js?v=20261130c"></script>
+<script src="js/work24-detail.js?v=20261130c"></script>
+<script src="js/app.js?v=20261130k"></script>
+<script src="js/jobs.js?v=20261130c"></script>
+<script>
+DK.renderChrome('jobs');
+(function () {
+  var esc = DK.esc, id = +DK.qs('id'), j = Jobs.byId(id), view = document.getElementById('view');
+  if (!j) {
+    view.innerHTML = '<div class="card empty">공고를 찾을 수 없습니다. 마감되었거나 목록에서 내려간 공고일 수 있습니다.<br><br><a class="btn secondary" href="jobs.html">채용정보 목록으로</a></div>';
+    return;
+  }
+  document.title = j.title + ' - 목깨비의 취업시장';
+  var det = (window.WORK24_DETAIL || {})[String(id)] || {};
+  var recr = det.recr || [];
+
+  function text(s) { return '<div class="jv-text">' + esc(s) + '</div>'; }
+  function section(title, body) { return body ? '<section class="card"><div class="card-head"><h2>' + title + '</h2></div>' + body + '</section>' : ''; }
+  function kv(rows) {
+    var h = rows.filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('');
+    return h ? '<dl class="kv">' + h + '</dl>' : '';
+  }
+  /* 모집부문이 여러 개면 값들을 중복 없이 모아 보여 준다 */
+  function uniq(key) {
+    var out = [];
+    recr.forEach(function (r) { if (r[key] && out.indexOf(r[key]) < 0) out.push(r[key]); });
+    return out.join(' / ');
+  }
+
+  var saved = Jobs.savedIds().indexOf(id) > -1;
+  var apply = j.status === '모집중' ?
+    '<a class="btn" href="' + esc(DK.safeUrl(j.applyUrl)) + '" target="_blank" rel="noopener noreferrer" title="새 창 열림">지원하러 가기 ↗<span class="sr-only">(새 창)</span></a>' :
+    '<button class="btn" disabled>' + (j.status === '마감' ? '마감된 공고입니다' : '원문을 확인할 수 없습니다') + '</button>';
+
+  var summary = '<section class="card jv-summary">' +
+    '<div class="jv-tags">' + Jobs.statusTag(j) + '<span class="tag">' + esc(j.field) + '</span></div>' +
+    '<p class="jv-company">' + esc(j.company) + Jobs.ctypeTag(j) + '</p>' +
+    '<h2 class="jv-title">' + esc(j.title) + '</h2>' +
+    kv([
+      ['채용 기간', esc(j.start) + ' ~ ' + esc(j.end)],
+      ['기업 구분', esc(j.companyType || '확인 중')],
+      ['근무 지역', esc(uniq('region') || j.region)],
+      ['고용 형태', esc(j.empType)],
+      ['경력', esc(uniq('career') || j.career)],
+      ['학력 요건', esc(uniq('edu'))],
+      ['직종', esc((det.jobs || []).join(', '))],
+      ['채용 인원', esc(uniq('count'))],
+      ['출처', esc(j.source) + (j.collectedAt ? ' <span class="muted">(수집 ' + esc(j.collectedAt) + ')</span>' : '')]
+    ]) +
+    '<div class="btn-row jv-actions">' + apply +
+    '<button type="button" class="btn secondary" id="jv-save" aria-pressed="' + saved + '">' + (saved ? '★ 저장됨' : '☆ 관심 공고 저장') + '</button>' +
+    '<a class="btn secondary" id="jv-list" href="jobs.html">목록</a>' +
+    '<button type="button" class="btn secondary" id="jv-print">인쇄</button></div>' +
+    '</section>';
+
+  /* 모집부문별 담당 업무·지원 자격 */
+  var recrHtml = recr.map(function (r) {
+    var multi = recr.length > 1;
+    return '<div class="jv-recr">' +
+      (multi || r.name !== j.title ? '<h3>' + esc(r.name || '모집 부문') + '</h3>' : '') +
+      (multi ? kv([['경력', esc(r.career)], ['학력', esc(r.edu)], ['근무 지역', esc(r.region)], ['채용 인원', esc(r.count)]]) : '') +
+      (r.job ? '<h4>담당 업무</h4>' + text(r.job) : '') +
+      (r.cert ? '<h4>지원 자격 · 우대 사항</h4>' + text(r.cert) : '') +
+      '</div>';
+  }).join('');
+  if (!recrHtml && j.summary) recrHtml = text(j.summary);
+
+  var steps = (det.sels || []).map(function (s) {
+    var sub = [s.schd, s.cont, s.memo].filter(Boolean).join('\n');
+    return '<li><span><b>' + esc(s.name) + '</b>' + (sub ? '<span class="s-sub">' + esc(sub) + '</span>' : '') + '</span></li>';
+  }).join('');
+
+  view.innerHTML = summary +
+    section(recr.length > 1 ? '모집 부문 및 자격 요건' : '담당 업무 및 자격 요건', recrHtml) +
+    section('전형 절차', steps ? '<ol class="jv-steps">' + steps + '</ol>' : '') +
+    section('근무 조건 · 공통 사항', det.common ? text(det.common) : '') +
+    section('제출 서류', det.docs ? text(det.docs) : '') +
+    section('접수 방법', det.howto ? text(det.howto) : '') +
+    section('문의처', det.inquiry ? text(det.inquiry) : '') +
+    section('기타 안내', det.etc ? text(det.etc) : '') +
+    '<p class="jv-note">이 공고는 ' + esc(j.source) + '에서 수집한 정보입니다. 내용이 바뀌었을 수 있으니 지원 전에 반드시 원문 공고를 확인해 주세요.</p>';
+
+  document.getElementById('jv-print').addEventListener('click', function () { window.print(); });
+  DK.backToList(document.getElementById('jv-list'), 'jobs.html');
+  document.getElementById('jv-save').addEventListener('click', function () {
+    var r = Jobs.toggleSave(id); if (r === null) return;
+    this.textContent = r ? '★ 저장됨' : '☆ 관심 공고 저장';
+    this.setAttribute('aria-pressed', r);
+  });
+})();
+</script>
+</body>
+</html>

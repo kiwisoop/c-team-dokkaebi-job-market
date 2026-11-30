@@ -3,7 +3,7 @@
  * ※ 비밀번호 평문 저장은 데모용이며 실제 서버에서는 반드시 BCrypt 등으로 암호화한다. */
 (function (w) {
   'use strict';
-  var K = { users: 'dk_users', session: 'dk_session', jobs: 'dk_jobs', posts: 'dk_posts', noti: 'dk_noti', saved: 'dk_saved', seeded: 'dk_seeded_v1' };
+  var K = { users: 'dk_users', session: 'dk_session', jobs: 'dk_jobs', posts: 'dk_posts', noti: 'dk_noti', saved: 'dk_saved', seeded: 'dk_seeded_v1', work24: 'dk_work24_at' };
 
   var Store = {
     get: function (k, def) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
@@ -11,6 +11,26 @@
   };
 
   function seed() {
+    seedDemo();
+    /* 고용24 공채속보 실데이터(js/work24-data.js)가 있으면 시연용 공고 대신 사용한다. 새로 받은 데이터일 때만 교체 */
+    if (w.WORK24_JOBS && Store.get(K.work24, '') !== w.WORK24_FETCHED_AT) {
+      var t = today();
+      Store.set(K.jobs, w.WORK24_JOBS.map(function (j) { j.status = j.end < t ? '마감' : '모집중'; return j; }));
+      Store.set(K.work24, w.WORK24_FETCHED_AT);
+    }
+    /* 시연 알림이 예전 시연 공고(jobs.html?id=1)를 가리키면, 실제로 있는 IT·개발 공고로 바꿔 '찾을 수 없음'이 뜨지 않게 한다 */
+    if (w.WORK24_JOBS) {
+      var jobs = Store.get(K.jobs, []), notis = Store.get(K.noti, []), it = null;
+      notis.forEach(function (n, i) {
+        var m = /^(?:jobs|job-view)\.html\?id=(\d+)$/.exec(n.link || '');
+        if (!m || jobs.some(function (j) { return j.id === +m[1]; })) return;
+        it = it || jobs.filter(function (j) { return j.field === (n.field || 'IT·개발') && j.status === '모집중'; })[0] || jobs[0];
+        if (it) { notis[i].title = it.title; notis[i].link = 'job-view.html?id=' + it.id; }
+      });
+      if (it) Store.set(K.noti, notis);
+    }
+  }
+  function seedDemo() {
     if (Store.get(K.seeded, false)) return;
     Store.set(K.users, [
       { id: 'admin', pw: 'admin1234!', name: '관리자', email: 'admin@mokpo.ac.kr', role: 'ADMIN', interests: [] },
@@ -20,7 +40,7 @@
     Store.set(K.jobs, SEED_JOBS);
     Store.set(K.posts, SEED_POSTS);
     Store.set(K.noti, [
-      { id: 1, userId: 'student1', type: 'JOB', title: '백엔드 개발자 (Java/Spring) 신입 채용', field: 'IT·개발', link: '/job/list', at: '2026-11-02 09:12', read: false }
+      { id: 1, userId: 'student1', type: 'JOB', title: '백엔드 개발자 (Java/Spring) 신입 채용', field: 'IT·개발', link: 'jobs.html?id=1', at: '2026-11-02 09:12', read: false }
     ]);
     Store.set(K.saved, {});
     Store.set(K.seeded, true);
@@ -45,6 +65,18 @@
    * 서버로 서비스될 때 로그인/회원가입은 목업이 아니라 서버(/member/login, /member/signup)를 사용한다. */
   var SERVER_BASE = (location.protocol.indexOf('http') === 0 && location.pathname.indexOf('/resources/front/') > -1)
     ? location.pathname.split('/resources/front/')[0] : null;
+
+  /* 채용정보 목록: 서버로 서비스되면 서버 목록(/job/list, DB에 수집된 공고)을, 아니면 정적 시연 화면(jobs.html)을 쓴다.
+   * 화면 안의 링크·검색은 jobs.html 로 두고, 서버에서는 아래에서 검색 조건 이름을 서버 것으로 바꿔 넘긴다. */
+  var JOB_PARAM = { q: 'keyword', type: 'companyType', field: 'jobType', region: 'region', career: 'career', emp: 'employmentType', status: 'status', sort: 'sort', page: 'pageNum' };
+  function serverJobsUrl(search) {
+    var out = new URLSearchParams();
+    new URLSearchParams(search || '').forEach(function (v, k) { if (JOB_PARAM[k] && v) out.set(JOB_PARAM[k], v); });
+    var s = out.toString();
+    return SERVER_BASE + '/job/list' + (s ? '?' + s : '');
+  }
+  function jobsHref() { return SERVER_BASE !== null ? SERVER_BASE + '/job/list' : 'jobs.html'; }
+  if (SERVER_BASE !== null && /\/jobs\.html$/.test(location.pathname)) location.replace(serverJobsUrl(location.search));
 
   var Auth = {
     current: function () {
@@ -112,13 +144,25 @@
       return '<button type="button" role="tab" id="' + pre + '-' + i + '" aria-controls="' + panel.id + '" aria-selected="' + on + '" tabindex="' + (on ? 0 : -1) + '"' +
         ' data-value="' + esc(it.value) + '"' + (it.title ? ' title="' + esc(it.title) + '"' : '') + '>' + esc(it.label) +
         (it.count != null ? '<span class="cnt">' + it.count + '</span>' : '') + '</button>';
-    }).join('');
+    }).join('') + '<span class="seg-thumb" aria-hidden="true"></span>';
+    box.classList.add('has-thumb');
+    /* 선택 표시(남색 막대)가 고른 탭으로 미끄러지듯 옮겨 가 무엇이 바뀌었는지 보여 준다 */
+    var thumb = box.querySelector('.seg-thumb');
+    function place(btn, animate) {
+      if (!btn) return;
+      if (!animate) box.classList.add('no-anim');
+      thumb.style.left = btn.offsetLeft + 'px';
+      thumb.style.width = btn.offsetWidth + 'px';
+      if (!animate) { void thumb.offsetWidth; box.classList.remove('no-anim'); }
+    }
     function pick(btn, focus) {
       Array.prototype.forEach.call(box.querySelectorAll('[role=tab]'), function (b) { var on = b === btn; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
       panel.setAttribute('aria-labelledby', btn.id);
+      place(btn, true);
       if (focus) btn.focus();
       onSelect(btn.getAttribute('data-value'));
     }
+    w.addEventListener('resize', function () { place(box.querySelector('[aria-selected="true"]'), false); });
     box.onclick = function (e) { var b = e.target.closest('[role=tab]'); if (b) pick(b); };
     box.onkeydown = function (e) {
       var bs = Array.prototype.slice.call(box.querySelectorAll('[role=tab]')), i = bs.indexOf(document.activeElement);
@@ -128,6 +172,9 @@
     };
     var cur = box.querySelector('[aria-selected="true"]') || box.querySelector('[role=tab]');
     if (cur) panel.setAttribute('aria-labelledby', cur.id);
+    place(box.querySelector('[aria-selected="true"]'), false);
+    /* 웹폰트가 늦게 적용되면 탭 너비가 바뀌므로 한 번 더 맞춘다 */
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(box.querySelector('[aria-selected="true"]'), false); });
   }
   function toast(msg, type) {
     var wrap = document.querySelector('.toast-wrap');
@@ -136,12 +183,15 @@
     setTimeout(function () { t.remove(); }, 3000);
   }
 
-  /* 모달: 열리면 초점을 창 안으로 옮기고 Tab 이동을 창 안에 가두며, 닫히면 연 버튼으로 초점을 돌려준다 (웹 접근성) */
-  var lastFocus = null;
+  /* 모달: 열리면 초점을 창 안으로 옮기고 Tab 이동을 창 안에 가두며, 닫히면 연 버튼으로 초점을 돌려준다 (웹 접근성)
+   * 열 때 방문 기록을 하나 남겨, 휴대폰·브라우저의 뒤로 가기를 누르면 페이지를 떠나지 않고 창만 닫힌다 */
+  var lastFocus = null, modalHist = false;
   var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
   function openModal(html, wide) {
-    closeModal();
-    lastFocus = document.activeElement;
+    var prev = document.getElementById('modal-back');
+    if (prev) prev.remove(); /* 창 위에 새 창을 열 때는 기록을 더 쌓지 않고 내용만 바꾼다 */
+    else lastFocus = document.activeElement;
+    if (!modalHist) { try { history.pushState({ dkModal: 1 }, ''); modalHist = true; } catch (e) {} }
     var back = document.createElement('div'); back.className = 'modal-back'; back.id = 'modal-back';
     back.innerHTML = '<div class="modal ' + (wide ? 'wide' : '') + '" role="dialog" aria-modal="true" tabindex="-1">' + html + '</div>';
     var dlg = back.querySelector('.modal'), title = dlg.querySelector('h2');
@@ -160,35 +210,62 @@
     dlg.focus();
     return back;
   }
-  function closeModal() {
+  function closeModal(fromHistory) {
     var m = document.getElementById('modal-back'); if (!m) return;
     m.remove();
     document.documentElement.classList.remove('modal-open');
     if (lastFocus && lastFocus.focus && document.body.contains(lastFocus)) lastFocus.focus();
     lastFocus = null;
+    /* 닫기 버튼·Esc로 닫았으면 열 때 남긴 기록도 지운다 */
+    if (modalHist) { modalHist = false; if (fromHistory !== true) history.back(); }
   }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+  w.addEventListener('popstate', function () { if (modalHist) closeModal(true); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    closeModal();
+    /* 모바일 메뉴가 열려 있으면 Esc로 닫고 메뉴 버튼으로 초점을 돌린다 */
+    var nav = document.getElementById('nav'), mb = document.getElementById('menu-btn');
+    if (nav && nav.classList.contains('open')) { nav.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); mb.setAttribute('aria-label', '주 메뉴 열기'); mb.focus(); }
+  });
+
+  /* 목록 버튼: 목록에서 들어온 경우 브라우저 뒤로 가기처럼 돌아가 검색 조건·페이지·스크롤 위치를 그대로 살린다 */
+  function backToList(a, page) {
+    if (!a) return;
+    a.addEventListener('click', function (e) {
+      var from = '';
+      try { var r = new URL(document.referrer); if (r.origin === location.origin) from = r.pathname.split('/').pop(); } catch (er) {}
+      if (from === page && history.length > 1) { e.preventDefault(); history.back(); }
+    });
+  }
 
   function confirmBox(msg, onYes) {
     var m = openModal('<p style="margin-top:0">' + esc(msg) + '</p><div class="btn-row" style="justify-content:flex-end"><button class="btn secondary" data-close>취소</button><button class="btn danger" id="cf-yes">확인</button></div>');
     m.querySelector('#cf-yes').addEventListener('click', function () { closeModal(); onYes(); });
   }
 
-  /* 로고 마스코트 (옆에 사이트 이름이 함께 있으므로 대체 텍스트는 비움) */
-  var EMBLEM = '<img class="emblem" src="img/mascot.png" alt="" width="143" height="160">';
+  /* 로고 마스코트 (옆에 사이트 이름이 함께 있으므로 대체 텍스트는 비움)
+   * img/logo-mascot.png: 원래 목깨비 그림을 참고해 AI 이미지 생성으로 다시 그린 아이콘 (배경 투명)
+   * 취업 서비스에 맞게 정장·서류가방 차림으로 엄지를 든 '첫 출근' 모습 */
+  var EMBLEM = '<img class="emblem" src="img/logo-mascot.png?v=2" alt="" width="155" height="200">';
 
+  /* 로그인 링크: 로그인 후 지금 보던 화면으로 돌아오도록 현재 주소를 함께 넘긴다 */
+  function loginHref(active) {
+    if (active === 'login' || active === 'signup') return 'login.html';
+    var here = location.pathname.split('/').pop() || 'index.html';
+    return here === 'index.html' && !location.search ? 'login.html' : 'login.html?next=' + encodeURIComponent(here + location.search);
+  }
   function renderChrome(active) {
     var u = SERVER_BASE !== null ? null : Auth.current(), n = u ? Noti.unread() : 0;
     function link(href, key, label, extra) {
       return '<a href="' + href + '"' + (active === key ? ' class="active" aria-current="page"' : '') + '>' + label + (extra || '') + '</a>';
     }
-    var menu = link('/job/list', 'jobs', '채용정보') + link('board.html', 'board', '정보공유 게시판') +
+    var menu = link(jobsHref(), 'jobs', '채용정보') + link('board.html', 'board', '정보공유 게시판') +
       link(SERVER_BASE !== null ? SERVER_BASE + '/alerts' : 'alerts.html', 'alerts', '맞춤 알림', n ? '<span class="badge">' + n + '<span class="sr-only">건 읽지 않음</span></span>' : '') +
       link('about.html', 'about', '서비스 소개');
     var acct = u ? '<span class="user-name">' + esc(u.name) + '님' + (u.role === 'ADMIN' && u.name !== '관리자' ? '<span class="role">관리자</span>' : '') + '</span><a href="#" id="logout-link">로그아웃</a>'
       : (SERVER_BASE !== null
         ? '<a href="' + SERVER_BASE + '/member/login">로그인</a><a href="' + SERVER_BASE + '/member/signup">회원가입</a>'
-        : link('login.html', 'login', '로그인') + link('signup.html', 'signup', '회원가입'));
+        : link(loginHref(active), 'login', '로그인') + link('signup.html', 'signup', '회원가입'));
     var h = document.getElementById('app-header');
     if (h) {
       h.className = 'site-header';
@@ -204,6 +281,9 @@
         var o = document.getElementById('nav').classList.toggle('open');
         mb.setAttribute('aria-expanded', o); mb.setAttribute('aria-label', o ? '주 메뉴 닫기' : '주 메뉴 열기');
       });
+      /* 목록에서 탭·검색을 바꾼 뒤 누를 수도 있으니 누르는 순간의 주소로 다시 맞춘다 */
+      var li = h.querySelector('.acct a[href^="login.html"]');
+      if (li) li.addEventListener('click', function () { li.href = loginHref(active); });
       var lo = document.getElementById('logout-link');
       if (lo) lo.addEventListener('click', function (e) { e.preventDefault(); Auth.logout(); toast('로그아웃 되었습니다.', 'ok'); setTimeout(function () { location.href = 'index.html'; }, 600); });
     }
@@ -213,7 +293,8 @@
     /* 서버(Spring Security) 로그인 상태 반영: 관리자 계정이면 메뉴에 '관리자' 링크를 붙인다 */
     try {
       var base = location.pathname.indexOf('/resources/front/') > -1 ? location.pathname.split('/resources/front/')[0] : '';
-      if (w.fetch) {
+      /* 서버 없이 화면만 띄웠을 때는 물어볼 서버가 없으므로 요청하지 않는다 (콘솔 404 방지) */
+      if (SERVER_BASE !== null && w.fetch) {
         w.fetch(base + '/member/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
           if (!me || !me.authenticated) return;
           var navEl = document.getElementById('nav');
@@ -241,7 +322,7 @@
     if (f) {
       f.className = 'site-footer';
       f.innerHTML = '<div class="container">' +
-        '<ul class="footer-links"><li><a href="/job/list">채용정보</a></li><li><a href="board.html">정보공유 게시판</a></li><li><a href="' + (SERVER_BASE !== null ? SERVER_BASE + '/alerts' : 'alerts.html') + '">맞춤 알림</a></li><li><a href="about.html">서비스 소개</a></li></ul>' +
+        '<ul class="footer-links"><li><a href="' + jobsHref() + '">채용정보</a></li><li><a href="board.html">정보공유 게시판</a></li><li><a href="' + (SERVER_BASE !== null ? SERVER_BASE + '/alerts' : 'alerts.html') + '">맞춤 알림</a></li><li><a href="about.html">서비스 소개</a></li></ul>' +
         '<div class="footer-brand">' + EMBLEM + '<span>목깨비의 취업시장</span></div>' +
         '<div class="footer-info"><p>국립목포대학교 컴퓨터공학과 C팀 프로젝트</p>' +
         '<p>화면 시연용 서비스입니다. 입력한 정보는 지금 사용 중인 브라우저에만 저장됩니다.</p></div>' +
@@ -267,6 +348,6 @@
 
   seed();
   w.DK = { K: K, Store: Store, Auth: Auth, Noti: Noti, Posts: Posts, segTabs: segTabs, esc: esc, now: now, today: today, qs: qs, nextId: nextId, safeUrl: safeUrl,
-    toast: toast, openModal: openModal, closeModal: closeModal, confirmBox: confirmBox, renderChrome: renderChrome, setErr: setErr,
+    toast: toast, openModal: openModal, closeModal: closeModal, confirmBox: confirmBox, renderChrome: renderChrome, setErr: setErr, backToList: backToList,
     resetDemo: function () { try { Object.keys(K).forEach(function (k) { localStorage.removeItem(K[k]); }); } catch (e) {} location.reload(); } };
 })(window);

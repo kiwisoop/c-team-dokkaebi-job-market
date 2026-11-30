@@ -5,8 +5,8 @@
 <script>if(/^https?:$/.test(location.protocol)&&location.pathname.indexOf("/resources/front/")>-1){location.replace(location.pathname.split("/resources/front/")[0]+"/alerts");}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>맞춤 알림 - 목깨비의 취업시장</title>
-<link rel="stylesheet" href="css/style.css?v=20261106c">
-<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="stylesheet" href="css/style.css?v=20261130k">
+<link rel="icon" type="image/png" href="img/favicon.png?v=3">
 </head>
 <body>
 <header id="app-header"></header>
@@ -34,8 +34,9 @@
 
 </main>
 <footer id="app-footer"></footer>
-<script src="js/data.js?v=20261106c"></script>
-<script src="js/app.js?v=20261106c"></script>
+<script src="js/data.js?v=20261130c"></script>
+<script src="js/work24-data.js?v=20261130c"></script>
+<script src="js/app.js?v=20261130k"></script>
 <script>
 DK.renderChrome('alerts');
 if (DK.Auth.require()) {
@@ -72,6 +73,7 @@ if (DK.Auth.require()) {
   $('read-all').addEventListener('click', function () { markRead('all'); renderNotis(); DK.renderChrome('alerts'); DK.toast('모두 읽음 처리했습니다.', 'ok'); });
   renderNotis();
 
+  /* 관리자 메시지·공고 등록은 서버의 관리자 페이지(/admin)로 옮겨졌다 (dongju 브랜치) */
 }
 </script>
 </body>
