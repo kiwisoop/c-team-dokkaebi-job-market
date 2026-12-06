@@ -94,17 +94,22 @@ public class AdminController {
         model.addAttribute("jobTypes", jobService.getJobTypes());
         model.addAttribute("companyTypes", jobService.getCompanyTypes());
         model.addAttribute("employmentTypes", jobService.getEmploymentTypes());
+        model.addAttribute("educations", java.util.Arrays.asList("학력무관", "고졸", "대졸(2~3년)", "대졸(4년)", "석사", "박사"));
         model.addAttribute("careers", jobService.getCareers());
-        model.addAttribute("regions", jobService.getRegions());
+        java.util.List<String> sido = java.util.Arrays.asList("서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종",
+                "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주", "지역무관");
+        model.addAttribute("regions", sido);
         return "admin/jobRegister";
     }
 
     @PostMapping("/job/register")
-    public String jobRegister(JobVO job, RedirectAttributes rttr) {
+    public String jobRegister(JobVO job,
+                              @RequestParam(value = "notifyField", required = false) String notifyField,
+                              RedirectAttributes rttr) {
         try {
-            int n = adminService.registerJobAndNotify(job);
+            int n = adminService.registerJobAndNotify(job, notifyField);
             rttr.addFlashAttribute("message",
-                    "공고를 등록했고 관심 분야가 같은 " + n + "명에게 알림을 보냈습니다.");
+                    "공고를 등록했습니다. 알림 대상 " + n + "명에게 알림을 보냈습니다.");
         } catch (IllegalArgumentException e) {
             rttr.addFlashAttribute("error", e.getMessage());
             return "redirect:/admin/job/register";

@@ -21,8 +21,16 @@
   .admin-msg { margin-bottom: 20px; padding: 14px 18px; border-radius: 8px; border: 1px solid #bfe0c8; background: #e8f5ec; }
   .admin-msg.err { border-color: #f0c0c0; background: #fdeeee; }
   .admin-form .field { margin-bottom: 14px; }
+  .admin-row { display: grid; gap: 0 16px; }
+  .admin-row.two { grid-template-columns: 1fr 1fr; }
+  .admin-row.three { grid-template-columns: repeat(3, 1fr); }
+  .admin-row.four { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 860px) { .admin-row.two, .admin-row.three, .admin-row.four { grid-template-columns: 1fr; } }
   .admin-form .field label { display: block; margin-bottom: 6px; font-weight: 600; }
   .admin-form input[type=number], .admin-form input[type=date] { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line-input, #b9c1ca); border-radius: var(--radius, 6px); font-size: 1rem; font-family: inherit; background: #fff; color: var(--text, #222); min-height: 44px; }
+  .admin-form textarea, .admin-form select { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line-input, #b9c1ca); border-radius: var(--radius, 6px); font-size: 1rem; font-family: inherit; background: #fff; color: var(--text, #222); }
+  .admin-form textarea { resize: vertical; line-height: 1.6; }
+  .admin-form select { min-height: 44px; }
   .admin-form input:focus { outline: 2px solid var(--primary, #1d4ed8); outline-offset: -1px; }
   .admin-stats .card, .admin-stats .card + .card { margin-top: 0; }
 </style>

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.dokkaebi.domain.AdminMemberVO;
+import com.dokkaebi.domain.JobFields;
 import com.dokkaebi.domain.JobVO;
 import com.dokkaebi.domain.NotificationVO;
 import com.dokkaebi.mapper.AdminMapper;
@@ -88,17 +89,16 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional
-    public int registerJobAndNotify(JobVO job) {
+    public int registerJobAndNotify(JobVO job, String notifyField) {
         String title = trim(job.getTitle());
-        String field = trim(job.getJobType());
         if (title.isEmpty()) {
             throw new IllegalArgumentException("공고 제목을 입력해 주세요.");
         }
         if (trim(job.getOrgName()).isEmpty()) {
             throw new IllegalArgumentException("기관/기업명을 입력해 주세요.");
         }
-        if (field.isEmpty()) {
-            throw new IllegalArgumentException("분야를 입력해 주세요.");
+        if (trim(job.getNcsNm()).isEmpty()) {
+            throw new IllegalArgumentException("직무(분야)를 선택해 주세요.");
         }
         if (job.getStartDate() != null && job.getEndDate() != null
                 && job.getEndDate().before(job.getStartDate())) {
@@ -108,21 +108,43 @@ public class AdminServiceImpl implements AdminService {
         if (!url.isEmpty() && !url.matches("^https?://\\S+$")) {
             throw new IllegalArgumentException("지원 링크는 http/https 주소만 입력할 수 있습니다.");
         }
+        String field = trim(notifyField);
+        if (!field.isEmpty() && !JobFields.FIELDS.contains(field)) {
+            throw new IllegalArgumentException("알림 분야가 올바르지 않습니다.");
+        }
 
         job.setTitle(title);
-        job.setJobType(field);
+        job.setOrgName(trim(job.getOrgName()));
+        job.setNcsNm(trim(job.getNcsNm()));
+        job.setWorkRgnNm(blankToNull(job.getWorkRgnNm()));
+        job.setRecrutSeNm(blankToNull(job.getRecrutSeNm()));
+        job.setHireTypeNm(blankToNull(job.getHireTypeNm()));
+        job.setAcbgCondNm(blankToNull(job.getAcbgCondNm()));
+        job.setCompanyType(blankToNull(job.getCompanyType()));
+        job.setQualifyCn(blankToNull(job.getQualifyCn()));
+        job.setPrefCn(blankToNull(job.getPrefCn()));
+        job.setProcedureCn(blankToNull(job.getProcedureCn()));
         job.setUrl(url.isEmpty() ? null : url);
         job.setSource(MANUAL_SOURCE);
         job.setSourceJobId("M" + System.currentTimeMillis());
-        job.setDetailFetched("Y");
         jobMapper.insert(job);
+        // 지원자격·우대사항·전형절차는 insert 에 없으므로 상세 저장으로 함께 기록
+        jobMapper.updateDetail(job);
 
+        if (field.isEmpty()) {
+            return 0;
+        }
         String link = "/job/get?jobId=" + job.getJobId();
         List<String> targets = adminMapper.getUserIdsByInterest(field);
         for (String userid : targets) {
             adminMapper.insertNotification(build(userid, "JOB", title, field, link));
         }
         return targets.size();
+    }
+
+    private static String blankToNull(String s) {
+        String t = trim(s);
+        return t.isEmpty() ? null : t;
     }
 
     private static NotificationVO build(String userid, String type, String title, String field, String link) {
