@@ -6,7 +6,7 @@
   <div class="container">
     <ul class="footer-links">
       <li><a href="<c:url value='/job/list'/>">채용정보</a></li>
-      <li><a href="<c:url value='/board/list'/>">정보공유 게시판</a></li>
+      <li><a href="<c:url value='/resources/front/board.html'/>">정보공유 게시판</a></li>
       <li><a href="<c:url value='/alerts'/>">맞춤 알림</a></li>
       <li><a href="<c:url value='/resources/front/about.html'/>">서비스 소개</a></li>
     </ul>

@@ -8,6 +8,7 @@ public class HomeController {
 
 	@GetMapping("/")
 	public String home() {
-		return "home";
+		// 메인 화면은 정적 소개 페이지(index.html)를 사용한다
+		return "redirect:/resources/front/index.html";
 	}
 }

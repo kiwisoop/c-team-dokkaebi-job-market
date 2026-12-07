@@ -62,11 +62,7 @@
       </a>
       <button class="menu-btn" id="menu-btn" type="button" aria-label="주 메뉴 열기" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
       <nav class="nav" id="nav" aria-label="주 메뉴">
-        <a href="<c:url value='/job/list'/>">채용정보</a>
-        <a href="<c:url value='/board/list'/>">정보공유 게시판</a>
-        <a href="<c:url value='/alerts'/>">맞춤 알림</a>
-        <a href="<c:url value='/resources/front/about.html'/>">서비스 소개</a>
-        <a href="<c:url value='/admin/main'/>" class="active" aria-current="page">관리자</a>
+        <jsp:include page="/WEB-INF/views/includes/nav.jsp"><jsp:param name="active" value="admin"/></jsp:include>
       </nav>
     </div>
   </div>
